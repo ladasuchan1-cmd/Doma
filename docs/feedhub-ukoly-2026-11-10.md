@@ -418,3 +418,24 @@ Bloky A až D dávají dohromady zhruba dva týdny práce, blok E další týden
   Cyklomax 600 / 785 (86).
 - Na Láďovi: přiřadit dodavatele z karet u 8 dodavatelů, kde se jméno ve feedu liší od karet (Paul Lange, KCK, Aspire,
   Focus, Dynafit, Raymon, MBPS, Salewa) — v Kontrole u řádku je návrh, stačí kliknout Přiřadit.
+
+### Stav 28. 11. 2026 — dostupnost Salewy na webu a návrh stínového běhu „web × feed“
+
+- **Salewa už na webu je.** Soubor „Salewa skladové zásoby FW2627 aktualizace 2026-11-27“ vložil Ondřej 27. 11. v 15:21 do
+  `\\SERVER\ImportZasob\OderAlp`, kde ho IT Future importuje stejně jako Dynafit (potvrdil Pavel 27. 11.). Webový feed
+  (Heureka) 21. 11. × 28. 11.: 256 položek Salewa na webu nově s „dodání do 10 dnů“, u 6 dalších se nedostupné změnilo na
+  10 dní. Mail pro IT Future proto není potřeba. Že sedí i jednotlivé položky, ukáže až srovnání se souborem (soubor je jen
+  na serveru, odsud ho nevidím).
+- **Dynafit sedí** (skladovka 23. 11. × web 28. 11.): z 549 položek, které nemáme skladem a Dynafit je má, web u 548 slibuje
+  dodání do 10 dnů; ze 4 položek, které Dynafit nemá, slibuje u 3 (malý vzorek).
+- **Orientační shoda u dalších dodavatelů** (feed 1–5 dní starší než web 28. 11.; jen položky, které nemáme skladem; když
+  položku má jiný dodavatel z načtených feedů, není to chyba): KCK 1 138 v souladu z 1 210, web slibuje bez zboží 11,
+  dodavatel má a web neslibuje 10; Paul Lange 1 035 / 1 109 (35 / 15); Sloger 801 / 1 166 (88 / 8); Cyklo Žitný 501 / 695
+  (184, hlavně SRAM a RockShox / 3); Progress Cycle 978 / 994 (5 / 11); N Distribution 376 / 382 (0 / 6); Bike Fun 586 / 588;
+  **Ride Hard: 60 položek SIXS dodavatel má a web je neslibuje** (soustavně, ne časem). Je to odhad, ne měření — přesná čísla
+  dá teprve stínový běh nad daty serveru.
+- Webový feed: `DELIVERY_DATE` 0 = náš sklad, 3–10 = dodání od dodavatele (podle dodavatele), prázdné = nedostupné;
+  nedostupné položky z feedu často úplně mizí.
+- Návrh (timeplan, karta a oponentura v konverzaci 28. 11.): modul „web × feed“ ve Feed Hubu jen měří (stínový běh 7 dní,
+  nikoho nevaruje), ruční vzorek 20 nesouladů, pak rozhodnutí Ládi. Automatický zápis souboru pro IT Future teď nestavět —
+  Order Sheet z B2B Ober Alpu stahuje člověk tak jako tak.
