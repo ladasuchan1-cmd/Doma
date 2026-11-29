@@ -439,3 +439,18 @@ Bloky A až D dávají dohromady zhruba dva týdny práce, blok E další týden
 - Návrh (timeplan, karta a oponentura v konverzaci 28. 11.): modul „web × feed“ ve Feed Hubu jen měří (stínový běh 7 dní,
   nikoho nevaruje), ruční vzorek 20 nesouladů, pak rozhodnutí Ládi. Automatický zápis souboru pro IT Future teď nestavět —
   Order Sheet z B2B Ober Alpu stahuje člověk tak jako tak.
+
+### Stav 29. 11. 2026 — Web × feed nasazený, stínový běh běží (verze v2026-11-29-fffd0ee, feedhub#70)
+
+- Kontrola → pod tabulkou šedá část **Web × feed**: u položek, které nemáme skladem, slib webu × dostupnost ve feedu, všichni
+  dodavatelé s běžícím feedem. Jen měří, nikoho nevaruje; denní snímek v 7:45 (dnešní se po nasazení uložil sám).
+- **První čísla ze serveru** (web 29. 11. 5:30): porovnáno 17 693 položek; v souladu 16 827; web slibuje a dodavatel nemá
+  **36**; dodavatel má a web neslibuje **830** (nesoulad 4,9 %); navíc dodavatel má a z webu zmizela 608, čeká na import 182.
+- Nejvíc „dodavatel má, web neslibuje“: **Lindlau 266 z 485, Focus 164 z 401** (VeloConnect — jejich dostupnost do Pohody
+  nikdo neimportuje; BHIT VeloConnect neumí, souhrnný XML feed pro BHIT čeká na token a zpřístupnění), Crussis 67, Ride Hard 60
+  (SIXS), Sport Import 41, Cyklospeciality 38 (+17 slibuje bez zboží), Aspire 33, Helios 31, OneUp 18 z 22, Snow-How 16 z 19.
+  Web přehnaně slibuje jen výjimečně (36 položek celkem, nejvíc Cyklospeciality 17, 4ever 5).
+- Další kroky podle timeplanu: po 30. 11. nahrát soubor Salewy do Feed Hubu (jinak se Salewa nepočítá — zdroj bez souboru
+  nefunguje); st 2. 12. a po 7. 12. ruční vzorek 20 nesouladů (Ondřej nebo Nikola); po 7. 12. rozhodnutí.
+- Z výpisu dál: `raymon-veloconnect` od 29. 11. 6:00 nefunguje (spojení na raymon.veloapi.net vypršelo — dodavatel nebo
+  firewall); 4ever, Endura a Cyklo Profi měly 28. 11. jednorázový výpadek a znovu běží.
