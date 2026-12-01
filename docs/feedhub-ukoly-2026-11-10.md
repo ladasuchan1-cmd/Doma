@@ -454,3 +454,20 @@ Bloky A až D dávají dohromady zhruba dva týdny práce, blok E další týden
   nefunguje); st 2. 12. a po 7. 12. ruční vzorek 20 nesouladů (Ondřej nebo Nikola); po 7. 12. rozhodnutí.
 - Z výpisu dál: `raymon-veloconnect` od 29. 11. 6:00 nefunguje (spojení na raymon.veloapi.net vypršelo — dodavatel nebo
   firewall); 4ever, Endura a Cyklo Profi měly 28. 11. jednorázový výpadek a znovu běží.
+
+### Stav 1. 12. 2026 — T1 až T3 nad soubory Salewa (27. 11.), Dynafit (30. 11.) a OneUp (30. 11.)
+
+- **T1 (soubor projde nahráním)** — produkční adaptér a pravidla nahrání na dashboardu: Salewa 12 180 položek (cena 12 180, EAN 12 179,
+  skladem 4 087), Dynafit 8 956 (skladem 5 402), OneUp 283 (skladem 245; dva kódy dvakrát jako dřív). Pojistka značky sešitu drží:
+  Dynafit do zdroje Salewa a naopak se odmítne.
+- **T2/T3 Salewa × web 1. 12.:** porovnáno 316 položek, které nemáme skladem; **308 z 308, které Salewa má, web nabízí „do 10 dnů“
+  (100 %)**, 8, které nemá, web nenabízí; **web nic neslibuje bez zboží**. Web: 21. 11. → 28. 11. přibylo 256 položek s „do 10 dnů“,
+  do 1. 12. dalších 22. Import Salewy přes IT Future tedy funguje.
+- **Dynafit × web 1. 12.:** 548 v souladu, **6 položek web slibuje a Dynafit je podle souboru z 30. 11. nemá** (Ultra 100 V3 Nimbus
+  42,5 / 43 / 44,5, Radical 88 set 151, Alpine Hybrid XXL, Alpine Pro 48/M). Z položek, u kterých se sklad mezi 23. a 30. 11. změnil,
+  web 1. 12. ukazuje 3 ze 4 ještě podle souboru z 23. 11. — soubor z 30. 11. ve složce IT Future buď ještě není, nebo ho import
+  nepřevzal.
+- **OneUp** se odsud porovnat nedá (soubor nenese EAN, páruje se objednacím názvem z karet Pohody, ty jsou jen na serveru). Na serveru
+  29. 11.: z 22 porovnaných položek 18 dodavatel má a web neslibuje — dostupnost OneUpu se na web nejspíš vůbec neimportuje.
+- Na serveru se soubory projeví až po nahrání na dashboardu (Feedy → oberalp-salewa / oberalp-dynafit / oneup-components → Nahrát soubor);
+  odsud se na server nedostanu.
