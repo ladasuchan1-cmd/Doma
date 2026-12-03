@@ -471,3 +471,17 @@ Bloky A až D dávají dohromady zhruba dva týdny práce, blok E další týden
   29. 11.: z 22 porovnaných položek 18 dodavatel má a web neslibuje — dostupnost OneUpu se na web nejspíš vůbec neimportuje.
 - Na serveru se soubory projeví až po nahrání na dashboardu (Feedy → oberalp-salewa / oberalp-dynafit / oneup-components → Nahrát soubor);
   odsud se na server nedostanu.
+
+### Stav 3. 12. 2026 večer — Sprint: katalog zapojený, dostupnost chybí (feedhub#72, verze v2026-12-03-be43ca9)
+
+- Nový feed Sprintu (`ftp.sprintcz.cz/XML01`, soubor `SPRINT_ListingFeed_01.xml`, 60 MB) **dostupnost nenese** — je to katalog
+  (54 869 variant, EAN, SKU, velkoobchodní cena, MOC, sezóna). Rosťova analýza měla pravdu. Starý feed měl prvek STAV.
+- Zdroj `sprint` zapnutý migrací 048. První stažení na serveru: 54 869 nabídek (EAN všechny, cena 54 857, značka 54 824);
+  Sortiment: máme 749 (jen karta 416), nemáme 54 113 (u značek, které vedeme, 41 882 — hlavně On), chybějící varianty 696,
+  ke kontrole 7. Výpis stavu se vypsal dřív, než se běh stihl zapsat (čekal 240 s) — zelený stav ověřit na dashboardu.
+- Na webu je 330 variant Sprintu (Swix 181, Toko 67, Madshus 43, Rottefella 22), 131 „nedostupné“ — dostupnost Sprintu
+  se na web nedostává vůbec.
+- Koncepty mailů v Gmailu: odpověď Rosťovi (Pavel v kopii) a žádost Sprintu o skladový feed (info@sprint.cz,
+  v kopii David Benačka z tabulky BHIT a Rosťa).
+- Na Láďovi: odeslat maily; v Kontrole přiřadit Sprintu dodavatele z karet Pohody; rozhodnout, jestli nákupní cenou má být
+  akční WSPA tam, kde ji Sprint uvádí (1 703 produktů).
