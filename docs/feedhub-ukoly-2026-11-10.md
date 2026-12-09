@@ -510,3 +510,9 @@ Bloky A až D dávají dohromady zhruba dva týdny práce, blok E další týden
   (z mailu Nikoly) → Uložit; zdroj se hned stáhne. Do té doby svítí červeně „chybí URL“.
 - Na Nikole: ověřit na pár položkách, že cena ve feedu sedí s ceníkem; až bude karta dodavatele v Pohodě, doplnit číslo
   dodavatele v Upravit a v Kontrole přiřadit dodavatele z karet.
+
+### Stav 9. 12. 2026 — Bottico: nákupní cena jen pod MOC (feedhub#75)
+
+- Pojistka na nákupní ceny držela Bottico od 27. 11. trvale oranžově („u 435 z 1 928 položek nákup ≥ MOC“). Mapování je
+  správně; vlastní BMX značky Bottica (ICE, BOTTICO BMX, N/A) ale mají ve feedu velkoobchodní cenu rovnou MOC a nic z nich
+  na e-shopu nevedeme. Cena se u nich teď nečte (s cenou 1 934 → 1 522), varování zmizí, zbude poznámka o 23 položkách.
