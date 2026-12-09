@@ -498,3 +498,15 @@ Bloky A až D dávají dohromady zhruba dva týdny práce, blok E další týden
   objednací název = kód z tabulky i s „X“ (1024X).
 - Na Pavlovi / Ondřejovi: každé pondělí nahrát tabulku; od Branislava vyžádat ceník pro prodejce s EAN a nákupní cenou
   a ideálně tabulku jako přílohu nebo na stálé adrese. Číslo dodavatele v adresáři Pohody doplnit v Upravit.
+
+### Stav 9. 12. 2026 — GymBeam: velkoobchodní feed z Mergada (feedhub#74)
+
+- Nikola Kotyzová 9. 12. poslala odkaz na „GymBeam datový feed“ (XML z Mergada) a téhož dne zakládá položky z ceníku do Pohody.
+  GymBeam je nový dodavatel — jeho zboží zatím nevedeme (Nutrend a SiS, které také prodává, kupujeme jinde).
+- Zdroj `gymbeam`: 10 583 variant (GymBeam 8 829, Under Armour, SQUATWOLF, NOW Foods, Optimum Nutrition…), kód = SKU
+  (PRODUCTNO), nákupní cena bez DPH, kusy skladem (skladem 8 633), značka, skupina variant, název s příchutí / gramáží /
+  barvou / velikostí. EAN platný u 10 170 variant (kód kartonu „…-12“ se nečte). Doporučenou MOC feed nenese.
+- **Adresa feedu není v repozitáři** (nese velkoobchodní ceny): **Láďa ji vloží jednou** — Feedy → gymbeam → Upravit → Adresa
+  (z mailu Nikoly) → Uložit; zdroj se hned stáhne. Do té doby svítí červeně „chybí URL“.
+- Na Nikole: ověřit na pár položkách, že cena ve feedu sedí s ceníkem; až bude karta dodavatele v Pohodě, doplnit číslo
+  dodavatele v Upravit a v Kontrole přiřadit dodavatele z karet.
