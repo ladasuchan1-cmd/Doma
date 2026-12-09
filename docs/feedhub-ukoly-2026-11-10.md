@@ -485,3 +485,16 @@ Bloky A až D dávají dohromady zhruba dva týdny práce, blok E další týden
   v kopii David Benačka z tabulky BHIT a Rosťa).
 - Na Láďovi: odeslat maily; v Kontrole přiřadit Sprintu dodavatele z karet Pohody; rozhodnout, jestli nákupní cenou má být
   akční WSPA tam, kde ji Sprint uvádí (1 703 produktů).
+
+### Stav 9. 12. 2026 — Lupine: tabulka skladu (ATS) jako soubor nahrávaný na dashboardu (feedhub#73)
+
+- Pavel 4. 12. přeposlal mail Lupine „Weekly Stock Availability List (ATS)“ (obchodní zástupce Lupine pro CZ/SK). Tabulka:
+  jen SKU a kusy (1. 12.: 266 kódů, skladem 248, „100“ = 100 a víc), vychází v pondělí. Odkaz v mailu vede na soubor na CDN
+  Shopify s náhodnou koncovkou v názvu, která se každý týden mění — automaticky stahovat nejde, **nahrává se tlačítkem
+  Nahrát soubor** (zdroj `lupine-ats`, stejně jako OneUp).
+- Názvy a skupiny variant doplňuje druhý feed `lupine-katalog` = veřejný katalog e-shopu Lupine (název u 255 z 266 kódů).
+  EAN ani nákupní ceny Lupine veřejně nedává.
+- **Lupine neprodáváme** (e-shop 1. 12., data Salesu ani Disivo nic) — zdroj je podklad pro zalistování. Karty musí mít
+  objednací název = kód z tabulky i s „X“ (1024X).
+- Na Pavlovi / Ondřejovi: každé pondělí nahrát tabulku; od Branislava vyžádat ceník pro prodejce s EAN a nákupní cenou
+  a ideálně tabulku jako přílohu nebo na stálé adrese. Číslo dodavatele v adresáři Pohody doplnit v Upravit.
