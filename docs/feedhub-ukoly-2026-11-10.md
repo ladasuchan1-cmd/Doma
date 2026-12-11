@@ -525,3 +525,5 @@ Bloky A až D dávají dohromady zhruba dva týdny práce, blok E další týden
 - Zdroj `sprint-sklad` je nasazený vypnutý. **Na Láďovi:** řádek `SPRINT_SKLAD_AUTH=…` do `.env` na serveru a dát vědět —
   pak krok 2 (napojení na katalog, nové načtení bez událostí).
 - Bottico je od běhu 11. 12. v 6:00 zelené (oprava z 9. 12. ověřena).
+- **11. 12. 2026 v 8:39 — krok 2 hotový** (feedhub#78, verze `v2026-12-11-1a35eda`): Láďa doplnil `SPRINT_SKLAD_AUTH`, deník zapsal
+  „přístup přidán“. Běh Sprintu: dostupnost u 5 409 položek, nové načtení bez událostí; „skladem u dodavatelů“ celkem 136 764 → 139 184.
