@@ -527,3 +527,11 @@ Bloky A až D dávají dohromady zhruba dva týdny práce, blok E další týden
 - Bottico je od běhu 11. 12. v 6:00 zelené (oprava z 9. 12. ověřena).
 - **11. 12. 2026 v 8:39 — krok 2 hotový** (feedhub#78, verze `v2026-12-11-1a35eda`): Láďa doplnil `SPRINT_SKLAD_AUTH`, deník zapsal
   „přístup přidán“. Běh Sprintu: dostupnost u 5 409 položek, nové načtení bez událostí; „skladem u dodavatelů“ celkem 136 764 → 139 184.
+
+### Stav 11. 12. 2026 — BHIT jen přes Feed Hub: krok 1 (feedhub#79)
+
+- Pavel 10. 12.: nové feedy napřed do Feed Hubu, od BHIT jediné napojení na souhrnný feed. Token na serveru je (14 433 položek —
+  Focus, Lindlau, Raymon). Od 8:52 (`v2026-12-11-89a2d53`) je v souhrnném feedu i **Sprint** — jen položky se známou dostupností
+  (Swix a Toko), ostatní se nepošlou, aby je BHIT nebral jako „není skladem“; kusy z textu („32,00“) jdou do `KUSY_SKLADEM`.
+- **Zbývá:** František zpřístupní zvenku jen adresu souhrnného feedu; BHIT potvrdí, že soubor umí rozdělit po dodavatelích (a cenu);
+  za týden nesoulad Sprintu ve srovnání webu s feedy před × po.
