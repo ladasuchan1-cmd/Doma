@@ -535,3 +535,7 @@ Bloky A až D dávají dohromady zhruba dva týdny práce, blok E další týden
   (Swix a Toko), ostatní se nepošlou, aby je BHIT nebral jako „není skladem“; kusy z textu („32,00“) jdou do `KUSY_SKLADEM`.
 - **Zbývá:** František zpřístupní zvenku jen adresu souhrnného feedu; BHIT potvrdí, že soubor umí rozdělit po dodavatelích (a cenu);
   za týden nesoulad Sprintu ve srovnání webu s feedy před × po.
+- **11. 12. 2026 v 9:07 — dva soubory** (feedhub#80, `v2026-12-11-5c4daef`; Láďa: „2 feedy — jeden skrze VeloConnect a druhý zbytek,
+  i to, co používáme ze souborů“): `feed.xml` = VeloConnect (Raymon, Focus, Lindlau), `ostatni.xml` = Sprint + skladovky Ober Alp
+  (Dynafit, Salewa), OneUp, Lupine — stejný token. Soubory Dynafitu a OneUpu jsou 16 dní staré (nahrát nové, než se BHIT napojí).
+  Kdo zapisuje Ober Alp do Pohody (dnes IT Future), rozhodne Pavel. České XML feedy zatím do `ostatni.xml` nejdou (zdvojení, ~100 MB).
