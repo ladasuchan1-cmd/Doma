@@ -516,3 +516,12 @@ Bloky A až D dávají dohromady zhruba dva týdny práce, blok E další týden
 - Pojistka na nákupní ceny držela Bottico od 27. 11. trvale oranžově („u 435 z 1 928 položek nákup ≥ MOC“). Mapování je
   správně; vlastní BMX značky Bottica (ICE, BOTTICO BMX, N/A) ale mají ve feedu velkoobchodní cenu rovnou MOC a nic z nich
   na e-shopu nevedeme. Cena se u nich teď nečte (s cenou 1 934 → 1 522), varování zmizí, zbude poznámka o 23 položkách.
+
+### Stav 11. 12. 2026 — Sprint: skladový feed Swix a Toko (feedhub#77, krok 1)
+
+- Sprint poslal přístup ke skladovému feedu Swix a Toko (`ftp.sprintcz.cz/XML31`, za přihlášením). 5 414 položek se SKU, EANem
+  a kusy (skladem 2 423), bez cen a názvů. Ke katalogu XML01 se spojí podle EANu (5 409 položek; kódy holí se liší desetinnou
+  čárkou × tečkou). Přínos: z našich položek Swix a Toko bylo na webu 1. 12. „nedostupných“ 101, Sprint z nich 73 má skladem.
+- Zdroj `sprint-sklad` je nasazený vypnutý. **Na Láďovi:** řádek `SPRINT_SKLAD_AUTH=…` do `.env` na serveru a dát vědět —
+  pak krok 2 (napojení na katalog, nové načtení bez událostí).
+- Bottico je od běhu 11. 12. v 6:00 zelené (oprava z 9. 12. ověřena).
