@@ -539,3 +539,17 @@ Bloky A až D dávají dohromady zhruba dva týdny práce, blok E další týden
   i to, co používáme ze souborů“): `feed.xml` = VeloConnect (Raymon, Focus, Lindlau), `ostatni.xml` = Sprint + skladovky Ober Alp
   (Dynafit, Salewa), OneUp, Lupine — stejný token. Soubory Dynafitu a OneUpu jsou 16 dní staré (nahrát nové, než se BHIT napojí).
   Kdo zapisuje Ober Alp do Pohody (dnes IT Future), rozhodne Pavel. České XML feedy zatím do `ostatni.xml` nejdou (zdvojení, ~100 MB).
+
+### Stav 15. 12. 2026 — import do Pohody bez vzorců a Focus ve 13:00
+
+- **Import do Pohody jen s hodnotami** (feedhub#81, verze `v2026-12-15-2cd8262`; hlášení Ondry: „jsou tam vzorce a ty se mi
+  nepřepočítávají“). Sloupec *Prodejní (bez DPH)* nesl vzorec `=IF(H="","",ROUND(H/1.21,2))` bez uloženého výsledku, takže byl
+  v náhledu i při importu prázdný. Teď je v něm spočítaná hodnota (MOC v Kč / 1,21 na haléře) — stejné číslo, jaké by dal vzorec.
+  Jiný soubor se vzorci Feed Hub nevydává.
+- **Focus (VeloConnect) padá každý den ve 13:00** na kódu 430 „operace není možná ve stavu transakce“ (11.–13. 12., ráno v 6:00 vždy
+  prošel). Ve 13:00 startuje současně s Raymonem přes VeloConnect (oba Tridata). Deník chybu chybně hlásil jako „spojení selhalo —
+  firewall“. Oprava (feedhub#82): hláška říká dotaz a místo v katalogu, selhaný úklid transakce jde do poznámky běhu, na 421 / 430
+  jeden druhý pokus po 90 s, deník má příčinu „dodavatel dotaz odmítl“. **Ověřit 16. 12. po 13:00.**
+- **Raymon API funguje od 11. 12. 12:05** (Raymon chybu „User not found“ opravil): 1 523 položek, naše cena i kusy skladem u všech.
+  Běží souběžně s `raymon-veloconnect` (2 360) — 1 504 položek je v součtech dvakrát. **Rozhodnout Láďa:** API (kusy skladem, naše
+  ceny, jen 1 523 položek) × VeloConnect (2 360 položek, termíny dodání); jeden zdroj vypnout.
