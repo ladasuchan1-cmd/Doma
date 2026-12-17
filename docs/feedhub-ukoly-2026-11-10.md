@@ -570,7 +570,11 @@ Bloky A až D dávají dohromady zhruba dva týdny práce, blok E další týden
   - deník má příčinu „nefunguje překlad adres (DNS)“ s radou nasadit (dřív radil firewall);
   - po startu se zdroje, které selhaly na spojení, stáhnou hned, výpis stavu na ně počká;
   - tentýž zdroj nikdy neběží dvakrát naráz.
-- **Odpojené síťové sdílení `/mnt/vmservers`** (stejná doba). Sales od 16. 12. hlásí prázdnou složku exportů Pohody a katalog karet
-  Pohody ve Feed Hubu selhává od 16. 12. 6:40. **Na serveru (Láďa):** `sudo mount /mnt/vmservers`. Sales složku uvidí do 10 minut,
-  Feed Hub až po dalším nasazení, protože ji připojuje při startu kontejneru. Nasazení Salesu pomůže i tehdy, kdyby měl tentýž
-  problém s DNS.
+- **Odpojené síťové sdílení `/mnt/vmservers`** (stejná doba). Sales hlásil 16. a 17. 12. ráno prázdnou složku exportů Pohody
+  a katalog karet Pohody ve Feed Hubu selhával od 16. 12. 6:40. Kontejner z 12:17 už složku viděl a katalog ve 12:40 prošel
+  (156 309 karet), takže sdílení bylo zase připojené a zásah na serveru není potřeba. Feed Hub složku připojuje při startu
+  kontejneru, proto po příštím odpojení pomůže `sudo mount /mnt/vmservers` a nasazení.
+- **Obnova po opravě** (verze `v2026-12-17-e2f6b7d`, 13:32): po startu se opakovalo 43 zdrojů, do výpisu stavu se obnovilo 38,
+  pět velkých feedů (Sprint, Summit Trade produkt, Vertone, Viva, Zookee) bylo ještě ve frontě. Funkčních 41 zdrojů, s varováním 6.
+- **Focus ve 13:00 prošel** (1 142 s, bez chyby 430). Byl to první běh ve 13:00 bez souběžného VeloConnectu Raymonu, takže chybu
+  430 z 11.–13. 12. způsoboval souběh. Lindlau prošel taky, jen úklid transakce vrátil 430 (katalog je celý).
