@@ -553,3 +553,24 @@ Bloky A až D dávají dohromady zhruba dva týdny práce, blok E další týden
 - **Raymon API funguje od 11. 12. 12:05** (Raymon chybu „User not found“ opravil): 1 523 položek, naše cena i kusy skladem u všech.
   Běží souběžně s `raymon-veloconnect` (2 360) — 1 504 položek je v součtech dvakrát. **Rozhodnout Láďa:** API (kusy skladem, naše
   ceny, jen 1 523 položek) × VeloConnect (2 360 položek, termíny dodání); jeden zdroj vypnout.
+
+### Stav 17. 12. 2026 — Raymon v jednom zdroji a dva dny bez feedů (DNS)
+
+- **Raymon je jeden zdroj** (feedhub#83, verze `v2026-12-17-4693d79`; Láďa: „můžeme oba dát dohromady? a dělat z nich jeden?“).
+  Hlavní je `raymon-api` (kusy skladem, naše cena v Kč), `raymon-veloconnect` je jeho druhý feed spojený podle EANu a sám je vypnutý.
+  Z VeloConnectu se doplní termín dodání u položek, které API nemá skladem, a přidají se položky, které API nenese (s cenou v EUR).
+  První běh 17. 12. ve 12:17: **2 379 nabídek**, EAN i cenu mají všechny, termín doplněn u 417, 856 položek je jen ve VeloConnectu.
+  Změny „beze změny“ (nové načtení bez událostí), pojistka na překryv už Raymon nehlásí. Sortiment: máme 1 108 (jen karta 511),
+  nemáme 1 260, ke kontrole 11. **Zlom:** od 17. 12. je Raymon v součtech jednou a nákupní cena společných položek je z API v Kč.
+  Úkol „Raymon“ v záložce Úkoly: po kontrole odškrtnout.
+- **Dva dny bez feedů — v kontejneru nefungoval DNS.** Od 16. 12. v 6:00 končil skoro každý běh „Temporary failure in name
+  resolution“. Výpis stavu po nasazení 17. 12. ukázal **funkční 2 zdroje ze 78**. Kontejner si nastavení DNS bere při startu, takže
+  po změně sítě serveru dál nepřekládal jména a spravilo ho až nasazení 17. 12. ve 12:17. Nabídky z 15. 12. platily do 17. 12.
+  Oprava (feedhub#84):
+  - deník má příčinu „nefunguje překlad adres (DNS)“ s radou nasadit (dřív radil firewall);
+  - po startu se zdroje, které selhaly na spojení, stáhnou hned, výpis stavu na ně počká;
+  - tentýž zdroj nikdy neběží dvakrát naráz.
+- **Odpojené síťové sdílení `/mnt/vmservers`** (stejná doba). Sales od 16. 12. hlásí prázdnou složku exportů Pohody a katalog karet
+  Pohody ve Feed Hubu selhává od 16. 12. 6:40. **Na serveru (Láďa):** `sudo mount /mnt/vmservers`. Sales složku uvidí do 10 minut,
+  Feed Hub až po dalším nasazení, protože ji připojuje při startu kontejneru. Nasazení Salesu pomůže i tehdy, kdyby měl tentýž
+  problém s DNS.
