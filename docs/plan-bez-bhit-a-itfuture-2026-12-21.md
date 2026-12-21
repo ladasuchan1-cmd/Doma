@@ -6,8 +6,8 @@ Značení: **[změřeno]** = číslo z logu, faktur nebo schématu Stormware. **
 
 ## 1. Závěr
 
-1. **Jde to.** Čtení feedů už máme. Chybí jediná věc: zápis výsledku do Pohody. Oficiální XML Pohody umí zapsat všechno,
-   co dnes zapisuje BHIT i IT Future.
+1. **Jde to.** Čtení feedů už máme. Chybí jediná věc: zápis výsledku do Pohody. Podle schémat Stormware jde
+   oficiálním XML zapsat „Dodání“, dodavatele na kartě i nové karty. Na naší Pohodě to ještě nikdo nezkusil.
 2. **Nezačínat výpovědí ani převzetím všeho.** Začít zapisovačem, který jen **doplní prázdné „Dodání“** tam, kde dodavatel
    zboží má a web ho neslibuje. Nikomu nic nepřepisuje, takže nepotřebuje součinnost BHIT ani IT Future.
 3. **Pořadí: napřed dodavatelé IT Future, BHIT až nakonec.** U IT Future je dnes díra. BHIT u většiny velkých dodavatelů
@@ -70,13 +70,13 @@ dodat úplný seznam toho, co u nás běží.**
 | Cesta | Pro | Proti |
 | --- | --- | --- |
 | **A. Oficiální XML Pohody (doporučuji)** | Podporuje ji výrobce, Pohoda data zkontroluje a ke každé kartě vrátí odpověď. Umí Dodání, dodavatele i nové karty. | František musí jednou zapnout mServer nebo naplánovat import ze složky. mServer si drží jednu instanci Pohody. |
-| B. Noční SQL úloha Františka | Už takhle běží nové Zdraví zboží. Rychlá. | Obchází kontroly Pohody. Přesně tak zapisuje BHIT a 30. 9. až 2. 10. mu kvůli tomu stály feedy („došlo ID v tabulce“). Použít nanejvýš na přepis jednoho pole, nikdy na zakládání řádků. |
+| B. Noční SQL úloha Františka | Výpočet Zdraví zboží takhle běží každou noc a zápis N do Pohody je u Františka objednaný od 21. 12. Rychlá. | Obchází kontroly Pohody. Přesně tak zapisuje BHIT a 30. 9. až 2. 10. mu kvůli tomu stály feedy („došlo ID v tabulce“). Použít nanejvýš na přepis jednoho pole, nikdy na zakládání řádků. |
 | C. Mimo Pohodu, rovnou do adminu webu | Bez zásahu do účetnictví. | Pohoda, OBR a obchodníci by dostupnost neviděli. Závisí na Davidovi. |
 
 ### Pravidla zápisu
 
 1. **První verze jen doplňuje prázdné „Dodání“** a maže jen to, co sama zapsala.
-2. Zapisuje se číslo dnů podle dodavatele. U 60 feedů z tabulek obou firem ho máme uložené (nejčastěji 3, dál 2, 4, 5 a 10).
+2. Zapisuje se číslo dnů podle dodavatele. U feedů z tabulek obou firem (60, jen u jednoho chybí) ho máme uložené (nejčastěji 3, dál 2, 4, 5 a 10).
    U Raymonu, Focusu, Lindlau a Ober Alpu se odečte z karet, které ho dnes mají. Nikdo nic nevyplňuje, Pavel výsledek jen zkontroluje.
 3. Výpadek feedu nic nepřepíše. „Nevíme“ není „nemají“.
 4. Jen změny, se stropem na běh. Nad stropem se běh zastaví a ohlásí.
