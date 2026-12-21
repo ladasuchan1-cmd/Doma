@@ -1,5 +1,9 @@
 # Jak dostat data z Feed Hubu přímo do Pohody
 
+> **Oprava 21. 12. 2026:** pole „Dodání“ ve schématu nejspíš **je** — `stk:availability`, na kartě záložka Internet. Pohoda je E1
+> a záložku Dodavatelé jde zapsat přes `supplier.xsd` včetně výchozího dodavatele. Aktuální plán:
+> `plan-bez-bhit-a-itfuture-2026-12-21.md`.
+
 Úvaha, 10. 11. 2026. Navazuje na audit VeloConnectu ze 17. 10. (cesty A až D) a nic z něj neopakuje.
 Značení: **[ověřeno]** = otevřel jsem dnes oficiální stránku nebo schéma Stormware, odkaz je na konci.
 **[neověřeno]** = interní poznámka, paměť nebo odhad.
