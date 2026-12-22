@@ -32,6 +32,8 @@ Srovnání webu s feedy ve Feed Hubu, 21. 12. 2026 ráno, položky, které nemá
 - U velkých dodavatelů přes BHIT je nesoulad malý: Aspire 0,8 %, Zookee 0,8 %, Sloger 0,9 %, Paul Lange 1,1 %, KCK 1,2 %, Helios 2,6 %.
   Výjimky jsou Crussis (12 %), Cyklospeciality (22 %) a Ride Hard (všech 58 porovnaných položek).
 - Opačná chyba, kdy web slibuje a dodavatel nemá, je vzácná: 48 položek, z toho 29 Cyklospeciality.
+- **Doplněno 22. 12.:** Dynafit, Salewa a OneUp se počítají ze souborů starých 26, 20 a 26 dní (nahrané 24. 11. a 1. 12.). Jejich
+  134 a 589 položek proto ber s rezervou. Bez nich zbývá u Lindlau, Raymonu a Focusu 601 z 1 221 položek (49 %) a 273 zmizelých.
 - Část zmizelých položek může být vypnutá schválně (staré kolekce Dynafitu). To zatím nevíme.
 
 ## 3. Co firmy dělají a co z toho už máme
