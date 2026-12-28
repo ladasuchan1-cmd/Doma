@@ -327,7 +327,7 @@ Bez obchodních značek a postav z filmů a seriálů. Odpověz jen JSON: {"text
       const misto = zvolene(s.misto, mista, mista[0]), postavy = Array.isArray(s.postavy) ? [...new Set(s.postavy.filter(x => ['dite', 'hafik', 'bowie', 'hracka'].includes(x)))] : [];
       return { text: text(s.text, 900), misto, doba: zvolene(s.doba, ['den', 'vecer', 'noc'], 'den'), postavy: postavy.length ? postavy : ['dite', 'hafik', 'bowie'],
         podoba: zvolene(s.podoba, ['zvlast', 'promena', 'spojeni'], 'zvlast'), poza: zvolene(s.poza, ['stoji', 'mava', 'ukazuje', 'vysilacka', 'raduje', 'drzi', 'sedi', 'spi'], 'stoji'),
-        nalada: zvolene(s.nalada, ['radost', 'klid', 'starost', 'prekvapeni'], 'radost'), rekvizita: zvolene(s.rekvizita, REKVIZITY, ''), zvuk: text(s.zvuk, 18),
+        nalada: zvolene(s.nalada, ['radost', 'klid', 'starost', 'prekvapeni'], 'radost'), rekvizita: zvolene(s.rekvizita, REKVIZITY, ''), zvuk: text(typeof s.zvuk === 'string' ? s.zvuk.replace(/[„“”»«"]/g, '') : '', 18),
         tip: { typ: zvolene(s.tip?.typ, Object.keys(TYPY_OTAZEK), v.otazky[0]), otazka: text(s.tip?.otazka, 220), rozvin: text(s.tip?.rozvin, 220) } };
     });
     if (strany.length < 3) return null;

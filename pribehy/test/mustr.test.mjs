@@ -40,6 +40,7 @@ test('odpověď od AI se srovná na povolené hodnoty a délky', () => {
   assert.deepEqual(p.strany.map(s => s.misto), ['zahrada', 'kuchyn', 'kuchyn', 'kuchyn', 'kuchyn', 'kuchyn']);
   assert.deepEqual(p.strany[0].postavy, ['dite']);
   assert.equal(p.strany[0].rekvizita, ''); assert.equal(p.strany[0].poza, 'stoji'); assert.equal(p.strany[0].zvuk.length, 18);
+  assert.equal(M.uklid({ ...syrovy, strany: syrovy.strany.map(s => ({ ...s, zvuk: '„Mňam!“' })) }, zaklad).strany[0].zvuk, 'Mňam!');
   assert.equal(p.po.obrazy.length, 3); assert.ok(p.po.obrazy.every(i => i < 6));
   assert.equal(p.slova.length, 1); assert.equal(M.kontrola(p, zaklad).slova[0].pocet, 6);
   for (const spatne of [null, 'text', {}, { strany: [] }, { strany: [{ text: 'jen jedna' }] }]) assert.equal(M.uklid(spatne, zaklad), null);

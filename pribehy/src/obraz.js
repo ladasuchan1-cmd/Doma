@@ -55,7 +55,7 @@ const Obraz = (() => {
 
   /* Rozpis scény: co se kam nakreslí. Čistá funkce, zkouší se bez prohlížeče. */
   function rozpis(o, L) {
-    const d = o.dite || {}, vlasy = L['dite-' + d.vlasy + '-stoji'] ? d.vlasy : 'kratke', tema = L['auto-' + o.tema] ? o.tema : 'jine';
+    const d = o.dite || {}, vlasy = L['dite-' + d.vlasy + '-stoji'] ? d.vlasy : 'kratke', tema = [o.tema, 'jine'].find(k => L['auto-' + k]) || 'zachranari';
     const noc = o.doba !== 'den', loz = o.misto === 'loznice', spi = o.poza === 'spi' && loz, styl = o.domov?.styl || 'dub';
     const kandidati = ['pokoj', 'obyvak', 'kuchyn', 'koupelna', 'loznice'].includes(o.misto) ? [`misto-${o.misto}${loz && noc ? '-noc' : ''}-${styl}`, `misto-${o.misto}${loz && noc ? '-noc' : ''}-dub`] : ['misto-' + o.misto];
     const pozadi = kandidati.find(k => L[k]) || 'misto-pokoj-dub';
@@ -68,15 +68,15 @@ const Obraz = (() => {
     const jednotky = [];
     const zvire = (kdo, vlevo) => {
       const h = kdo === 'hafik', nal = spi ? 'spi' : h ? (o.hafik || NALADA_HAFIK[o.nalada] || 'radost') : NALADA_HAFIK[o.nalada] || 'radost';
-      if (spojeni && !spi) { const id = h ? 'spojeni-' + tema : 'spojeni-bowie'; return { casti: [{ id, v: VYSKA.spojeni, y: 588, blesk: o.podoba === 'promena' }], vlevo }; }
+      if (spojeni && !spi) { const id = h ? (L['spojeni-' + tema] ? 'spojeni-' + tema : 'spojeni-zachranari') : 'spojeni-bowie'; return { casti: [{ id, v: VYSKA.spojeni, y: 588, blesk: o.podoba === 'promena' }], vlevo }; }
       const zv = { id: `${kdo}-${nal}`, v: nal === 'spi' ? 104 : nal === 'cmucha' ? 172 : nal === 'prekvapeni' ? 186 : VYSKA[kdo], y: 600 };
       if (spi) return { casti: [zv], vlevo };
       const auto = { id: h ? 'auto-' + tema : 'auto-sanitka', v: h ? VYSKA.auto : VYSKA.sanitka, y: 552 };
       return { casti: [auto, zv], vlevo };
     };
     if (ma('hafik')) jednotky.push(zvire('hafik', true));
-    if (ma('dite') && !spi) { const pz = pozaDitete(o.poza, o.nalada), c = [{ id: `dite-${vlasy}-${pz}`, v: pz === 'sedi' ? VYSKA.sedi : VYSKA.dite, y: 604, barvy: bd, bryle: d.bryle, dite: true }]; if (ma('hracka') && o.poza === 'drzi') c.push({ id: 'hracka-' + hr, v: VYSKA.hracka, y: 598, barvy: bh, klin: true }); jednotky.push({ casti: c, dite: true }); }
-    if (ma('hracka') && o.poza !== 'drzi' && !spi) jednotky.push({ casti: [{ id: 'hracka-' + hr, v: VYSKA.hracka, y: 612, barvy: bh }], hracka: true });
+    if (ma('dite') && !spi) { const chtena = pozaDitete(o.poza, o.nalada), pz = L[`dite-${vlasy}-${chtena}`] ? chtena : 'stoji', drzi = o.poza === 'drzi' && pz === 'sedi', c = [{ id: `dite-${vlasy}-${pz}`, v: pz === 'sedi' ? VYSKA.sedi : VYSKA.dite, y: 604, barvy: bd, bryle: d.bryle, dite: true }]; if (ma('hracka') && drzi) c.push({ id: 'hracka-' + hr, v: VYSKA.hracka, y: 598, barvy: bh, klin: true }); jednotky.push({ casti: c, dite: true }); }
+    if (ma('hracka') && !spi && !jednotky.some(j => j.casti.some(c => c.klin))) jednotky.push({ casti: [{ id: 'hracka-' + hr, v: VYSKA.hracka, y: 612, barvy: bh }], hracka: true });
     if (ma('bowie')) jednotky.push(zvire('bowie', false));
     // šířky a rozestupy: dítě drží střed, když je místa málo, všechno se trochu zmenší
     for (const j of jednotky) j.casti = j.casti.filter(c => (c.id = hotova(c.id)));
