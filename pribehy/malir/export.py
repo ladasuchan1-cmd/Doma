@@ -1,6 +1,6 @@
 """Z maleb udělá podklady pro stránku: vystřižené postavy, masky pro přebarvení, srovnané pozadí a seznam.json.
    python export.py <slozka s malbami> <cil> [id …]      (bez id všechno, co je namalované)"""
-import sys, os, json, glob, zlib, numpy as np
+import sys, os, json, glob, zlib, numpy as np, fcntl
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 from skimage.color import rgb2lab, rgb2hsv
@@ -11,6 +11,11 @@ L = json.load(open(SOUBOR)) if os.path.exists(SOUBOR) else {}
 PAPIR = np.array([258, 258, 258.])
 # kam se postava dívá: L = doleva, P = doprava (ostatní zepředu)
 TADY = os.path.dirname(os.path.abspath(__file__)); SMER, LATKY = (json.load(open(f'{TADY}/{s}.json')) for s in ('smer', 'latky'))
+def zapis(id):      # seznam se před zápisem znovu načte pod zámkem, aby si dva běhy navzájem nesmazaly položky
+    with open(CIL + '/.zamek', 'w') as z:
+        fcntl.flock(z, fcntl.LOCK_EX); vse = json.load(open(SOUBOR)) if os.path.exists(SOUBOR) else {}
+        vse.update({k: L[k] for k in (id, 'hlava-' + id.split('-')[1] if id.startswith('dite-') and id.endswith('-stoji') else id) if k in L}); docasny = SOUBOR + '.nove'
+        json.dump(vse, open(docasny, 'w'), ensure_ascii=False, separators=(',', ':')); os.replace(docasny, SOUBOR)
 def uloz(im, id, q=82): im.save(f'{CIL}/{id}.webp', quality=q, method=6, **({'alpha_quality': 85} if im.mode == 'RGBA' else {}))
 def uloz_masku(kanaly, id, pomer=.5):
     h, w = kanaly[0].shape; k = [np.clip(x, 0, 1) * 255 for x in kanaly] + [np.zeros((h, w))] * (3 - len(kanaly))
@@ -100,5 +105,5 @@ if __name__ == '__main__':
         elif id.startswith('misto-'): pozadi(id, c)
         elif id.split('-')[0] in ('dite', 'hafik', 'bowie', 'auto', 'spojeni', 'hracka', 'vec', 'postel'): postava(id, c)
         else: continue
-        print(id, L.get(id, {}).get('pata', ''), 'oci' if 'oci' in L.get(id, {}) else '', flush=True); json.dump(L, open(SOUBOR, 'w'), ensure_ascii=False, separators=(',', ':'))
+        print(id, L.get(id, {}).get('pata', ''), 'oci' if 'oci' in L.get(id, {}) else '', flush=True); zapis(id)
 

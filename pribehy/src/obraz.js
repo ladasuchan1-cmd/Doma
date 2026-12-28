@@ -62,6 +62,7 @@ const Obraz = (() => {
     const bd = { vlasy: d.barvaVlasu, plet: d.plet, triko: d.triko, textil: o.domov?.textil }, bh = { hlavni: o.hracka?.barva }, kusy = [], ma = n => (o.postavy || []).includes(n);
     const hr = L['hracka-' + o.hracka?.typ] ? o.hracka.typ : 'medved';
     const mira = (id, v) => { const i = L[id], k = v / (i.pata - (i.vrch || 0)); return { k, w: ((i.kraj?.[1] ?? i.w) - (i.kraj?.[0] ?? 0)) * k }; };
+    const hi = L['hracka-' + hr], hm = v => (hi?.kraj ? v * Math.min(1, 0.95 * (hi.pata - (hi.vrch || 0)) / (hi.kraj[1] - hi.kraj[0])) : v); // široká hračka (autíčko) nesmí být větší než klín
     const spojeni = o.podoba !== 'zvlast';
     /* Když malba v seznamu chybí, vezme se nejbližší hotová; bez náhrady se kousek vynechá a zbytek scény zůstane. */
     const hotova = id => [id, `dite-${vlasy}-stoji`, id.replace(/^(hafik|bowie)-.*/, '$1-radost')].find((k, i) => L[k] && (i !== 1 || id.startsWith('dite-')));
@@ -75,8 +76,8 @@ const Obraz = (() => {
       return { casti: [auto, zv], vlevo };
     };
     if (ma('hafik')) jednotky.push(zvire('hafik', true));
-    if (ma('dite') && !spi) { const chtena = pozaDitete(o.poza, o.nalada), pz = L[`dite-${vlasy}-${chtena}`] ? chtena : 'stoji', drzi = o.poza === 'drzi' && pz === 'sedi', c = [{ id: `dite-${vlasy}-${pz}`, v: pz === 'sedi' ? VYSKA.sedi : VYSKA.dite, y: 604, barvy: bd, bryle: d.bryle, dite: true }]; if (ma('hracka') && drzi) c.push({ id: 'hracka-' + hr, v: VYSKA.hracka, y: 598, barvy: bh, klin: true }); jednotky.push({ casti: c, dite: true }); }
-    if (ma('hracka') && !spi && !jednotky.some(j => j.casti.some(c => c.klin))) jednotky.push({ casti: [{ id: 'hracka-' + hr, v: VYSKA.hracka, y: 612, barvy: bh }], hracka: true });
+    if (ma('dite') && !spi) { const chtena = pozaDitete(o.poza, o.nalada), pz = L[`dite-${vlasy}-${chtena}`] ? chtena : 'stoji', drzi = o.poza === 'drzi' && pz === 'sedi', c = [{ id: `dite-${vlasy}-${pz}`, v: pz === 'sedi' ? VYSKA.sedi : VYSKA.dite, y: 604, barvy: bd, bryle: d.bryle, dite: true }]; if (ma('hracka') && drzi) c.push({ id: 'hracka-' + hr, v: hm(VYSKA.hracka), y: 598, barvy: bh, klin: true }); jednotky.push({ casti: c, dite: true }); }
+    if (ma('hracka') && !spi && !jednotky.some(j => j.casti.some(c => c.klin))) jednotky.push({ casti: [{ id: 'hracka-' + hr, v: hm(VYSKA.hracka), y: 612, barvy: bh }], hracka: true });
     if (ma('bowie')) jednotky.push(zvire('bowie', false));
     // šířky a rozestupy: dítě drží střed, když je místa málo, všechno se trochu zmenší
     for (const j of jednotky) j.casti = j.casti.filter(c => (c.id = hotova(c.id)));
@@ -85,7 +86,7 @@ const Obraz = (() => {
     const okraj = 46, volno = S - 2 * okraj, celkem = jednotky.reduce((a, j) => a + j.w, 0), mezera = 14, zmen = Math.min(1, (volno - mezera * Math.max(0, jednotky.length - 1)) / Math.max(1, celkem));
     const mz = jednotky.length > 1 ? Math.min(70, (volno - celkem * zmen) / (jednotky.length - 1)) : 0;
     let x = (S - (celkem * zmen + mz * (jednotky.length - 1))) / 2;
-    if (spi && L[`dite-${vlasy}-spi`]) { const id = `dite-${vlasy}-spi`; kusy.push({ id, ...mira(id, VYSKA.posteldite), x: 512, y: 520, barvy: bd }); if (ma('hracka') && L['hracka-' + hr]) kusy.push({ id: 'hracka-' + hr, ...mira('hracka-' + hr, 104), x: 640, y: 402, barvy: bh, bezStinu: true }); }
+    if (spi && L[`dite-${vlasy}-spi`]) { const id = `dite-${vlasy}-spi`; kusy.push({ id, ...mira(id, VYSKA.posteldite), x: 512, y: 520, barvy: bd }); if (ma('hracka') && L['hracka-' + hr]) kusy.push({ id: 'hracka-' + hr, ...mira('hracka-' + hr, hm(104)), x: 640, y: 402, barvy: bh, bezStinu: true }); }
     else if (loz && L.postel) kusy.push({ id: 'postel', ...mira('postel', VYSKA.postel), x: 690, y: 474, barvy: { textil: o.domov?.textil } });
     const mista = spi ? [250, 780] : null;
     jednotky.forEach((j, n) => {
@@ -94,8 +95,8 @@ const Obraz = (() => {
       else j.casti.forEach((c, i) => kusy.push({ ...c, k: c.k * zmen, x: stred, doleva: j.dite || j.hracka ? undefined : !j.vlevo, ...(c.klin ? { y: 604 - 30 * zmen } : {}) }));
       if (j.dite) j.stred = stred; x += w + mz;
     });
-    if (o.rekvizita && L['vec-' + o.rekvizita]) { const dt = jednotky.find(j => j.dite), xr = dt ? dt.stred + (dt.w / 2) * zmen + 34 : 512; kusy.push({ id: 'vec-' + o.rekvizita, ...mira('vec-' + o.rekvizita, ({ krabice: 112, deka: 62, kapky: 46, knizka: 54, kostky: 78, lampicka: 118 })[o.rekvizita] || VYSKA.vec), x: Math.min(S - 70, xr), y: 628 }); }
-    kusy.sort((a, b) => a.y - b.y || (a.klin ? 1 : 0) - (b.klin ? 1 : 0));
+    if (o.rekvizita && L['vec-' + o.rekvizita]) { const dt = jednotky.find(j => j.dite), vlevo = jednotky[jednotky.indexOf(dt) + 1]?.hracka ? -1 : 1, xr = dt ? dt.stred + vlevo * ((dt.w / 2) * zmen + 34) : 512; /* věc nesmí zakrýt hračku */ kusy.push({ id: 'vec-' + o.rekvizita, ...mira('vec-' + o.rekvizita, ({ krabice: 112, deka: 62, kapky: 46, knizka: 54, kostky: 78, lampicka: 118 })[o.rekvizita] || VYSKA.vec), x: Math.max(70, Math.min(S - 70, xr)), y: 628 }); }
+    const vrstva = c => (c.klin ? 604.5 : c.bezStinu ? 520.5 : c.y); kusy.sort((a, b) => vrstva(a) - vrstva(b)); // hračka v klíně a na peřině je před dítětem, i když stojí výš
     return { pozadi, kusy, noc: noc && !(loz && L[pozadi] && pozadi.includes('-noc')), nocniPokoj: pozadi.includes('-noc'), barvyPozadi: { textil: o.domov?.textil, stena: o.domov?.stena } };
   }
 

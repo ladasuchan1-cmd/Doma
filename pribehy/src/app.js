@@ -97,7 +97,7 @@
     const p = S.pribeh, el = $('#obrazky-info'), ma = S.malby || jeUkazka(p, S.n), odkaz = (t, f) => e('button', { type: 'button', onclick: f }, t);
     if (ma) el.replaceChildren(S.celemalby ? 'Každá strana je namalovaná celá najednou. ' : 'Obrázky jsou poskládané z namalovaných kousků. ', odkaz(S.celemalby ? 'Ukázat skládané obrázky' : 'Ukázat celé malby', () => { S.celemalby = !S.celemalby; prekresli(); }));
     else if (S.objednano) el.replaceChildren('Celé malby jsou objednané. Řekněte o ně Claudovi v konverzaci, ve které aplikace vznikla. Až je namaluje, objeví se tady samy.');
-    else el.replaceChildren('Obrázky se skládají z ručně laděných maleb podle vašeho nastavení. ', S.sklad === 'db' ? odkaz('Objednat celé malby', async () => { S.objednano = Date.now(); await uloz(true); info(); }) : '');
+    else el.replaceChildren('Obrázky se skládají z hotových maleb podle vašeho nastavení. ', S.sklad === 'db' ? odkaz('Objednat celé malby', async () => { S.objednano = Date.now(); await uloz(true); info(); }) : '');
     const hotovo = !!S.id && !S.zmeneno; $('#ulozit').textContent = hotovo ? 'Uloženo v knihovničce' : S.id ? 'Uložit změny' : 'Uložit do knihovničky'; $('#ulozit').disabled = hotovo;
   }
   const hlas = (t, ms = 6000) => { $('#hlaska-knihy').textContent = t; clearTimeout(hlas.t); if (ms) hlas.t = setTimeout(() => { $('#hlaska-knihy').textContent = ''; }, ms); };
