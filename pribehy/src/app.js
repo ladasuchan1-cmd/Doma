@@ -45,10 +45,11 @@
     finally { if (popisy.get(c) === p) obal?.classList.remove('ceka'); }
   }
   /* Otočení telefonu nebo jiná šířka okna: zůstane otevřená stejná strana a obrázky se překreslí v novém rozlišení. */
-  let sirkaKnihy = 0, sirkaObrazku = 0;
-  const drzStranu = () => $('#kniha').scrollTo({ left: S.strana * $('#kniha').clientWidth, behavior: 'instant' });
+  let sirkaKnihy = 0, sirkaObrazku = 0, cil = null, cekaCil = 0;      // cil = strana, ke které se právě listuje
+  const drzStranu = () => $('#kniha').scrollTo({ left: (cil ?? S.strana) * $('#kniha').clientWidth, behavior: 'instant' });
+  const kteraStrana = () => { const k = $('#kniha'), i = Math.round(k.scrollLeft / Math.max(1, k.clientWidth)); if (i === cil && Math.abs(k.scrollLeft - i * k.clientWidth) < 2) cil = null; if (i !== S.strana) { S.strana = i; kdeJsem(); } };
   new ResizeObserver(() => {
-    const w = $('#kniha').clientWidth; if (!w || w === sirkaKnihy) return; sirkaKnihy = w; drzStranu(); if (Math.abs(w - sirkaObrazku) < sirkaObrazku * 0.12) return; sirkaObrazku = w;
+    const w = $('#kniha').clientWidth; if (!w || w === sirkaKnihy) return; sirkaKnihy = w; drzStranu(); kteraStrana(); if (Math.abs(w - sirkaObrazku) < sirkaObrazku * 0.12) return; sirkaObrazku = w;
     for (const c of $('#kniha').querySelectorAll('canvas')) { const p = popisy.get(c); if (p) { p.stav = 0; if (p.videt) vykresli(c); } }
   }).observe($('#kniha'));
   const kousek = (id, barvy, bryle) => async t => Obraz.kousek(t, id, barvy, bryle);
@@ -70,11 +71,11 @@
     const p = S.pribeh, n = S.n, k = $('#kniha'); hlidacKnihy?.disconnect(); hlidacKnihy = hlidac(k);
     const obr = (i, bez) => e('div', { class: 'obr' }, obrazek(e('canvas', { role: 'img', 'aria-label': i < 0 ? 'Obálka knížky' : `Ilustrace ke straně ${i + 1}: ${NAZVY_MIST[p.strany[i].misto] || ''}` }), t => kresli(t, p, n, i, S.malby, bez), hlidacKnihy));
     const minut = M.kontrola(p, n).minut;
-    const obal = e('article', { class: 'list obal', 'aria-label': 'Obálka' }, obr(-1), e('p', { class: 'titul' }, p.nazev), e('p', { class: 'o' }, `Hlavní hrdina: ${n.jmeno || 'dítě'}. Čtení s povídáním asi ${minut} minut.`),
+    const obal = e('article', { class: 'list obal', 'aria-label': 'Obálka' }, obr(-1), e('p', { class: 'titul' }, p.nazev), e('p', { class: 'o' }, `Hlavní hrdina: ${n.jmeno || 'dítě'}. Čtení s povídáním asi ${minut} ${krat(minut, 'minutu', 'minuty', 'minut')}.`),
       p.slova.length ? e('ul', { class: 'slova', 'aria-label': 'Nová slova v příběhu' }, p.slova.map(s => e('li', {}, e('mark', {}, s.slovo), e('span', {}, s.vysvetleni)))) : null);
     const strany = p.strany.map((s, i) => e('article', { class: 'list', 'aria-label': `Strana ${i + 1}` }, obr(i), e('p', { class: 'text' }, text(s.text, p)),
       s.tip?.otazka ? e('div', { class: 'tip' }, e('b', {}, 'Povídejme si: ' + (M.TYPY_OTAZEK[s.tip.typ] || '').toLowerCase()), e('p', { class: 'q' }, s.tip.otazka), s.tip.rozvin ? e('p', { class: 'r' }, s.tip.rozvin) : null) : null));
-    const razitka = e('div', { class: 'razitka' }); const kresliRazitka = () => { const c = S.precteno; razitka.replaceChildren(...[1, 2, 3].map(i => svg(TLAPKA, undefined, i <= c ? 'ano' : 'ne')), e('p', {}, c >= 3 ? `Přečteno ${c}×. Nová slova už dítě slyšelo dost často, zkuste je zítra mimo knížku.` : c ? `Přečteno ${c}×. Stejný příběh pomáhá víc než nový, zkuste ho ještě ${3 - c === 1 ? 'jednou' : 'dvakrát'}.` : 'Stejný příběh třikrát za týden naučí víc slov než tři různé.')); };
+    const razitka = e('div', { class: 'razitka' }); const kresliRazitka = () => { const c = S.precteno; razitka.replaceChildren(...[1, 2, 3].map(i => svg(TLAPKA, undefined, i <= c ? 'ano' : 'ne')), e('p', {}, c >= 3 ? `Přečteno ${c}×. Nová slova už dítě slyšelo dost často, zkuste je zítra mimo knížku.` : c ? `Přečteno ${c}×. Stejný příběh pomáhá víc než nový, zkuste ho ještě ${3 - c === 1 ? 'jednou' : 'dvakrát'}.` : 'Ze stejného příběhu přečteného víckrát si děti ve výzkumech odnesly víc slov než z několika různých.')); };
     kresliRazitka();
     const konec = e('article', { class: 'list', 'aria-label': 'Po čtení' }, e('div', { class: 'konec' }, e('h2', {}, 'Po čtení'),
       e('ol', { class: 'trojice', 'aria-label': 'Převyprávějte příběh podle tří obrázků' }, p.po.obrazy.map((i, j) => e('li', {}, obrazek(e('canvas', { role: 'img', 'aria-label': ['Začátek', 'Prostředek', 'Konec'][j] + ' příběhu' }), t => kresli(t, p, n, i, S.malby, true), hlidacKnihy), e('p', {}, p.po.prevypraveni[j])))),
@@ -91,7 +92,7 @@
   const vyska = () => { const k = $('#kniha'), l = k.children[S.strana]; k.style.height = document.body.classList.contains('cteni') || !l?.offsetHeight ? '' : l.offsetHeight + 'px'; };
   const hlidacVysky = new ResizeObserver(vyska);
   function kdeJsem() { const k = $('#kniha'), d = k.children.length, i = S.strana; $('#kde').textContent = i === 0 ? 'Obálka' : i === d - 1 ? 'Po čtení' : `Strana ${i} z ${d - 2}`; $('#zpet').disabled = i === 0; $('#dal').disabled = i === d - 1; $('#upravit').disabled = i === 0 || i === d - 1; vyska(); }
-  const jdi = i => { const k = $('#kniha'), c = Math.max(0, Math.min(k.children.length - 1, i)); k.scrollTo({ left: c * k.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); k.children[c].scrollTop = 0; };
+  const jdi = o => { const k = $('#kniha'), c = Math.max(0, Math.min(k.children.length - 1, (cil ?? S.strana) + o)); cil = c; clearTimeout(cekaCil); cekaCil = setTimeout(() => { if (cil !== null) { drzStranu(); cil = null; } }, 2500); k.scrollTo({ left: c * k.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); k.children[c].scrollTop = 0; };
   function info() {
     const p = S.pribeh, el = $('#obrazky-info'), ma = S.malby || jeUkazka(p, S.n), odkaz = (t, f) => e('button', { type: 'button', onclick: f }, t);
     if (ma) el.replaceChildren(S.celemalby ? 'Každá strana je namalovaná celá najednou. ' : 'Obrázky jsou poskládané z namalovaných kousků. ', odkaz(S.celemalby ? 'Ukázat skládané obrázky' : 'Ukázat celé malby', () => { S.celemalby = !S.celemalby; prekresli(); }));
@@ -316,15 +317,16 @@
     if (d?.n) { S.n = doplnN(d.n); S.pribeh = d.pribeh || null; S.id = d.id || null; S.precteno = d.precteno || 0; S.strana = d.strana || 0; S.panel = PANELY[d.panel] ? d.panel : 'dite'; S.malby = d.malby || null; S.objednano = d.objednano || 0; S.zmeneno = !!d.zmeneno; }
     S.pribeh ??= M.sestav(S.n, S.mustr); postavKnihu(); vykresliPanel(); stavPsani(); autoTema(); ukaz(); pripojSluzby();
   }
-  const k = $('#kniha'); k.addEventListener('scroll', () => { if (k.clientWidth !== sirkaKnihy) return; const i = Math.round(k.scrollLeft / Math.max(1, k.clientWidth)); if (i !== S.strana) { S.strana = i; kdeJsem(); } }, { passive: true });
+  const k = $('#kniha'); k.addEventListener('scroll', () => { if (k.clientWidth === sirkaKnihy) kteraStrana(); }, { passive: true });
+  for (const d of ['pointerdown', 'touchstart', 'wheel']) k.addEventListener(d, () => { cil = null; }, { passive: true });      // kdo listuje prstem, vede sám
   /* Šipky listují, když je vybraná knížka nebo tlačítka pod ní, a při čtení přes celé okno vždycky. */
   document.addEventListener('keydown', ev => {
     if ($('#okno').open || ev.altKey || ev.ctrlKey || ev.metaKey || !(document.body.classList.contains('cteni') || ev.target.closest?.('#kniha, .listovani'))) return;
-    if (['ArrowRight', 'PageDown'].includes(ev.key) || (ev.key === ' ' && ev.target === k)) { ev.preventDefault(); jdi(S.strana + 1); } else if (['ArrowLeft', 'PageUp'].includes(ev.key)) { ev.preventDefault(); jdi(S.strana - 1); }
+    if (['ArrowRight', 'PageDown'].includes(ev.key) || (ev.key === ' ' && ev.target === k)) { ev.preventDefault(); jdi(1); } else if (['ArrowLeft', 'PageUp'].includes(ev.key)) { ev.preventDefault(); jdi(-1); }
   });
   addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.body.classList.contains('cteni')) cteni(false); });
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('cteni')) cteni(false); });
-  $('#zpet').onclick = () => jdi(S.strana - 1); $('#dal').onclick = () => jdi(S.strana + 1); $('#cist').onclick = () => cteni(true); $('#tisk').onclick = tiskni; $('#ulozit').onclick = () => uloz(); $('#upravit').onclick = upravStranu; $('#stop').onclick = () => S.pise?.abort();
+  $('#zpet').onclick = () => jdi(-1); $('#dal').onclick = () => jdi(1); $('#cist').onclick = () => cteni(true); $('#tisk').onclick = tiskni; $('#ulozit').onclick = () => uloz(); $('#upravit').onclick = upravStranu; $('#stop').onclick = () => S.pise?.abort();
   $('.listovani').append(e('button', { type: 'button', class: 'konec-cteni', onclick: () => cteni(false) }, 'Zavřít čtení'));
   $('#panel').addEventListener('submit', ev => { ev.preventDefault(); napis(); });
   const zal = $('.zalozky'); zal.addEventListener('click', ev => { const p = ev.target.closest('[data-panel]')?.dataset.panel; if (p) { S.panel = p; vykresliPanel(); } });

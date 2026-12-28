@@ -55,9 +55,10 @@ test('jméno a účes se propíšou do knížky hned', async () => {
 });
 
 test('listování tlačítky i klávesami a čtení přes celé okno', async () => {
-  const { p, zavri } = await stranka(); const kde = t => p.waitForFunction(x => document.querySelector('#kde').textContent === x, t);
+  const { p, zavri } = await stranka(); const kde = t => p.waitForFunction(x => document.querySelector('#kde').textContent === x, t, { timeout: 8000 });
   await kde('Obálka'); await p.click('#dal'); await kde('Strana 1 z 8'); await p.focus('#kniha'); await p.keyboard.press('ArrowRight'); await kde('Strana 2 z 8'); await p.keyboard.press('ArrowLeft'); await kde('Strana 1 z 8');
-  await p.click('#cist'); assert.ok(await p.evaluate(() => document.body.classList.contains('cteni'))); await kde('Strana 1 z 8'); await p.click('.konec-cteni'); assert.ok(!(await p.evaluate(() => document.body.classList.contains('cteni')))); await kde('Strana 1 z 8');
+  await p.click('#dal'); await kde('Strana 2 z 8'); await p.keyboard.press('ArrowLeft'); await kde('Strana 1 z 8');      // šipky platí i po ťuknutí na tlačítko
+  await p.click('#cist'); assert.ok(await p.evaluate(() => document.body.classList.contains('cteni'))); await kde('Strana 1 z 8'); await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('ArrowRight'); await kde('Strana 2 z 8'); await p.keyboard.press('ArrowLeft'); await kde('Strana 1 z 8'); await p.click('.konec-cteni'); assert.ok(!(await p.evaluate(() => document.body.classList.contains('cteni')))); await kde('Strana 1 z 8');
   await p.setViewportSize({ width: 420, height: 800 }); await p.waitForTimeout(400); await kde('Strana 1 z 8'); await zavri();
 });
 
@@ -87,6 +88,17 @@ test('uložená knížka se otevře se svým nastavením', async () => {
   const { p, chyby, zavri } = await stranka(); await p.evaluate(() => { document.querySelector('#ulozit').click(); }); await p.waitForFunction(() => [...window.__ulozene.keys()].some(k => /\/p/.test(k))); const pribeh = await p.evaluate(() => [...window.__ulozene].find(([k]) => /\/p/.test(k))[1].pribeh); await zavri();
   const d = await stranka({ docs: { 'data/users/u1/pabc': { ...kniha, pribeh: { ...pribeh, nazev: 'Kde je Zub?' } } } }); await d.p.click('nav a[href="#knihovnicka"]'); await d.p.click('.svazek button:has-text("Číst")'); await d.p.waitForFunction(() => document.querySelector('.obal .titul').textContent === 'Kde je Zub?'); assert.match(await d.p.textContent('.obal'), /Matýsek/); assert.match(await d.p.textContent('.razitka'), /Přečteno 2×/);
   assert.deepEqual([...chyby, ...d.chyby], []); await d.zavri();
+});
+
+test('změna vzhledu uložené knížky jde uložit do té samé, změna jména založí novou', async () => {
+  const { p, chyby, zavri } = await stranka(); const tlacitko = v => p.waitForFunction(x => document.querySelector('#ulozit').textContent === x, v), knizky = () => p.evaluate(() => [...window.__ulozene].filter(([k]) => /\/p/.test(k)).map(([, d]) => d.n.dite.vlasy));
+  await p.click('#ulozit'); await tlacitko('Uloženo v knihovničce'); await p.click('label.volba:has-text("Kudrnaté")'); await tlacitko('Uložit změny'); await p.click('#ulozit'); await tlacitko('Uloženo v knihovničce'); assert.deepEqual(await knizky(), ['kudrnate']);
+  await p.fill('#jmeno', 'Eliška'); await tlacitko('Uložit do knihovničky'); await p.click('#ulozit'); await tlacitko('Uloženo v knihovničce'); assert.equal((await knizky()).length, 2); assert.deepEqual(chyby, []); await zavri();
+});
+
+test('upravená strana si nechá text a na jiném místě se obrázek složí znovu', async () => {
+  const { p, chyby, zavri } = await stranka(); await p.click('#dal'); await p.waitForFunction(() => !document.querySelector('#upravit').disabled); await p.click('#upravit'); await p.fill('#u-text', 'Hafík čeká venku.'); await p.selectOption('#u-misto', 'zahrada'); await p.click('dialog button.plne');
+  await p.waitForFunction(() => document.querySelector('#kniha').textContent.includes('Hafík čeká venku.')); await p.fill('#jmeno', 'Eliška'); await p.waitForTimeout(400); assert.ok((await p.textContent('#kniha')).includes('Hafík čeká venku.')); assert.deepEqual(chyby, []); await zavri();
 });
 
 test('PDF má obálku, všechny strany a stranu po čtení', async () => {

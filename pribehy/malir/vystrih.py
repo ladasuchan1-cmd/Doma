@@ -7,7 +7,7 @@ Z = os.path.dirname(os.path.abspath(__file__)); _s = None
 def obrys(im):
     global _s
     if _s is None:
-        o = ort.SessionOptions(); o.intra_op_num_threads = 4; _s = ort.InferenceSession(Z + '/vystrihovac/model.onnx', o, providers=['CPUExecutionProvider'])
+        o = ort.SessionOptions(); o.intra_op_num_threads = 4; o.enable_cpu_mem_arena = False; o.enable_mem_pattern = False; _s = ort.InferenceSession(Z + '/vystrihovac/model.onnx', o, providers=['CPUExecutionProvider'])
     x = (np.asarray(im.resize((1024, 1024), Image.LANCZOS)).astype(np.float32) / 255 - [.485, .456, .406]) / [.229, .224, .225]
     y = _s.run(None, {_s.get_inputs()[0].name: x.transpose(2, 0, 1)[None].astype(np.float32)})[-1][0, 0]
     if y.min() < 0 or y.max() > 1: y = 1 / (1 + np.exp(-y))
