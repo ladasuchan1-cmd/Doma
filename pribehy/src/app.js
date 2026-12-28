@@ -168,7 +168,7 @@
     try {
       let b; try { b = await createImageBitmap(f); } catch { stav.textContent = 'Tenhle soubor neumím otevřít. Zkuste fotku ve formátu JPG nebo PNG.'; return; }
       const k = Math.min(1, 1024 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
-      const maly = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86)), o = await S.sample.json(M.FOTKY[druh], { images: [maly], cache: false });
+      const maly = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86)), o = await S.sample.json(M.FOTKY[druh], { images: [maly], cache: false }); S.povoleno = true;
       if (!o || o.jeTam === false) { stav.textContent = { dite: 'Na fotce nevidím dítě.', hracka: 'Na fotce nevidím hračku.', domov: 'Na fotce nevidím místnost.' }[druh] + ' Zkuste jinou fotku.'; return; }
       pouzij(druh, o); const novy = $('#foto-' + druh)?.closest('.fotka')?.querySelector('[role=status]'); if (novy) novy.textContent = 'Nastaveno: ' + (typeof o.popis === 'string' ? o.popis.slice(0, 160) : 'podle fotky') + '. Cokoli můžete změnit.';
     } catch (err) { stav.textContent = chybaAI(err, 'images_unavailable'); }
@@ -227,20 +227,20 @@
   function chybaAI(err, obrazky) {
     const k = err?.code || '';
     if (k === 'cancelled' || err?.name === 'AbortError') return '';
-    if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(k)) { S.sample = null; stavPsani(); return 'Claude tu teď není povolený. Hotové příběhy fungují dál.'; }
+    if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(k)) { S.sample = null; stavPsani(); vykresliPanel(); return 'Claude tu není povolený. Hotové příběhy fungují dál. Když si to rozmyslíte, načtěte stránku znovu.'; }
     if (k === obrazky) { S.fotky = null; return 'Fotky tu teď Claude číst nemůže, vyberte vzhled ručně.'; }
     return { rate_limited: 'Claude má teď moc práce nebo jste vyčerpali limit. Zkuste to za chvíli.', session_expired: 'Přihlášení vypršelo. Obnovte stránku.', image_rejected: 'Tuhle fotku Claude nepřijal. Zkuste jinou.', refused: 'Tohle Claude napsat nechtěl. Zkuste zadání napsat jinak.', invalid_json: 'Odpověď přišla poškozená. Zkuste to znovu.', empty_completion: 'Odpověď přišla prázdná. Zkuste to znovu.' }[k] || 'Nepovedlo se to. Zkuste to prosím znovu.';
   }
   function stavPsani(t, chyba) {
     const b = $('#napis'), n = S.n, el = $('#stav-psani'); $('#stop').hidden = !S.pise; b.disabled = !!S.pise || !S.sample || (n.zapletka === 'vlastni' && !n.vlastni.trim());
     el.className = chyba ? 'chyba' : ''; if (t !== undefined) { el.textContent = t; return; } if (S.pise) return;
-    el.textContent = S.sample === undefined ? 'Zjišťuju, jestli tu může psát Claude…' : !S.sample ? 'Nové příběhy tu teď Claude psát nemůže. Tři hotové příběhy se složí hned podle vašeho nastavení.' : n.zapletka === 'vlastni' && !n.vlastni.trim() ? 'Napište svůj nápad v části Děj.' : (M.PRIBEHY[n.zapletka] ? 'Píše Claude na váš účet, trvá to asi minutu.' : `Zápletku „${M.ZAPLETKY[n.zapletka].nazev}“ napíše Claude na váš účet, trvá to asi minutu.`) + ' Hotová knížka se sama uloží.';
+    el.textContent = S.sample === undefined ? 'Zjišťuju, jestli tu může psát Claude…' : !S.sample ? 'Nové příběhy tu teď Claude psát nemůže. Tři hotové příběhy se složí hned podle vašeho nastavení.' : n.zapletka === 'vlastni' && !n.vlastni.trim() ? 'Napište svůj nápad v části Děj.' : (M.PRIBEHY[n.zapletka] ? 'Píše Claude na váš účet.' : `Zápletku „${M.ZAPLETKY[n.zapletka].nazev}“ napíše Claude na váš účet.`) + (S.povoleno ? '' : ' Poprvé se claude.ai zeptá, jestli to povolíte.') + ' Chvíli to trvá, hotová knížka se sama uloží.';
   }
   async function napis() {
     if (S.pise || !S.sample) return; const n = kopie(S.n), ac = S.pise = new AbortController(), stran = Math.max(5, M.VEK[n.vek].stran + (n.delka === 'kratsi' ? -2 : n.delka === 'delsi' ? 2 : 0)); stavPsani('Claude přemýšlí nad příběhem…');
     try {
       const o = await S.sample.json(M.zadani(n, S.mustr), { signal: ac.signal, cache: false, onText: ({ text: t }) => { const k = (t.match(/"text"\s*:/g) || []).length; if (k) stavPsani(k >= stran ? 'Dokončuju hry a otázky…' : `Píšu stranu ${k} z ${stran}…`); } });
-      const p = M.uklid(o, n, S.mustr); if (!p) throw Object.assign(new Error('tvar'), { code: 'invalid_json' });
+      S.povoleno = true; const p = M.uklid(o, n, S.mustr); if (!p) throw Object.assign(new Error('tvar'), { code: 'invalid_json' });
       S.pribeh = p; S.n = n; S.id = null; S.precteno = 0; S.malby = null; S.objednano = 0; S.celemalby = true; S.pise = null; postavKnihu(0); vykresliPanel(); stavPsani(); await uloz(true);
       const z = M.kontrola(p, n).znacky; hlas(z.length ? `Hotovo. Na straně ${z[0].strana} je cizí značka „${z[0].znacka}“, upravte ji prosím.` : 'Hotovo, příběh je uložený v knihovničce.', 9000); if (!$('#v-knizka').hidden) { $('#kniha').focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'smooth' }); }
     } catch (err) { S.pise = null; const t = chybaAI(err); stavPsani(t || undefined, !!t); }

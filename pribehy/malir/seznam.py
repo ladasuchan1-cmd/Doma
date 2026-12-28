@@ -54,14 +54,14 @@ SPOJENI = {
 HRACKY = {
   'medved': "One old-fashioned teddy bear sitting, honey-brown plush, button eyes, slightly worn", 'zajic': "One plush rabbit sitting, cream plush, long floppy ears, button eyes",
   'dinosaurus': "One plush dinosaur sitting, green plush with small yellow soft spikes, friendly face", 'panenka': "One rag doll sitting, brown yarn hair, red dotted dress, button eyes, stitched smile",
-  'robot': "One wooden toy robot standing, painted blue, round dials, small antenna, friendly face", 'auticko': "One small wooden toy car, painted red, seen from the side",
+  'robot': "One wooden toy robot standing, painted blue, round dials, small antenna, friendly face", 'auticko': "One chunky wooden toy car for a toddler, a simple rounded block of wood with two cut-out windows, painted bright blue with a yellow stripe, four big round wooden wheels, clearly a handmade toy and not a model of any real car, seen from the side",
   'pejsek': "One plush dog sitting, beige plush with darker floppy ears, button eyes", 'jina': "One baby comforter toy: a small soft yellow blanket with a plush bear head and knotted corners, sitting upright",
 }
 VECI = {
   'mic': "One red and white striped children's ball", 'kostky': "A small untidy pile of painted wooden building blocks, red, yellow, blue and green", 'knizka': "One open children's picture book lying on the ground, with small painted pictures",
-  'jablko': "One red apple with a green leaf", 'naplast': "One adhesive plaster lying next to a small white tin box with a red heart on the lid", 'lampicka': "One small table lamp with a cream shade, glowing with warm yellow light",
+  'jablko': "One red apple with a green leaf", 'naplast': "One big adhesive bandage strip for a scraped knee, skin-coloured, long with rounded ends, a small white square pad in the middle and rows of tiny dots, lying flat in front of a small closed white first-aid tin with a red heart on its lid", 'lampicka': "One small table lamp with a cream shade, glowing with warm yellow light",
   'krabice': "One open cardboard box full of wooden building blocks and toys", 'deka': "One folded soft dusty blue blanket", 'hrnicek': "One yellow mug of cocoa with a little steam",
-  'konev': "One small blue watering can", 'kapky': "One small puddle of water with a few splashing drops", 'kyblik': "One yellow bucket with a small blue spade standing in a little heap of sand",
+  'konev': "One small children's watering can, painted blue metal, side view: exactly one long thin spout with a sprinkler rose on the left side, and one big curved handle on the right side, no second spout", 'kapky': "Three big shiny drops of clear blue water falling down into a small round light blue puddle with ripples", 'kyblik': "One yellow bucket with a small blue spade standing in a little heap of sand",
 }
 
 def ukoly(S):

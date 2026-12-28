@@ -59,7 +59,7 @@ const Obraz = (() => {
     const noc = o.doba !== 'den', loz = o.misto === 'loznice', spi = o.poza === 'spi' && loz, styl = o.domov?.styl || 'dub';
     const kandidati = ['pokoj', 'obyvak', 'kuchyn', 'koupelna', 'loznice'].includes(o.misto) ? [`misto-${o.misto}${loz && noc ? '-noc' : ''}-${styl}`, `misto-${o.misto}${loz && noc ? '-noc' : ''}-dub`] : ['misto-' + o.misto];
     const pozadi = kandidati.find(k => L[k]) || 'misto-pokoj-dub';
-    const bd = { vlasy: d.barvaVlasu, plet: d.plet, triko: d.triko }, bh = { hlavni: o.hracka?.barva }, kusy = [], ma = n => (o.postavy || []).includes(n);
+    const bd = { vlasy: d.barvaVlasu, plet: d.plet, triko: d.triko, textil: o.domov?.textil }, bh = { hlavni: o.hracka?.barva }, kusy = [], ma = n => (o.postavy || []).includes(n);
     const hr = L['hracka-' + o.hracka?.typ] ? o.hracka.typ : 'medved';
     const mira = (id, v) => { const i = L[id], k = v / (i.pata - (i.vrch || 0)); return { k, w: ((i.kraj?.[1] ?? i.w) - (i.kraj?.[0] ?? 0)) * k }; };
     const spojeni = o.podoba !== 'zvlast';

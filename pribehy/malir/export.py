@@ -47,6 +47,9 @@ def postava(id, cesta):
         w = np.clip(1.6 - od / 13, 0, 1) * np.clip((Lb[..., 0] - 14) / 14, 0, 1) * (A > .5); m = nd.gaussian_filter(w, 1); i['masky'] = [{'cast': 'hlavni', 'zpusob': 'latka', 'barva': masky.stred(im, m)}]; uloz_masku([m], id)
     if id == 'postel' or id.endswith('-spi') and id.startswith('dite'):
         a = np.asarray(im.convert('RGB')) / 255.; hs = rgb2hsv(a); m = nd.gaussian_filter(((hs[..., 0] * 360 > 185) & (hs[..., 0] * 360 < 245) & (hs[..., 1] > .1) & (A > .5)).astype(np.float32), 1.2)
+        if id in LATKY:      # spící dítě: účes má barvu jako dřevo postele, proto jsou vlasy i peřina obkreslené ručně
+            def obrys(body): b = Image.new('L', (im.width * 4, im.height * 4)); [ImageDraw.Draw(b).polygon([(x * 4, y * 4) for x, y in q], fill=255) for q in body]; return nd.gaussian_filter(np.asarray(b.resize(im.size, Image.LANCZOS)) / 255., .7)
+            kan = [obrys(LATKY[id]['vlasy']) * (1 - kan[1]), kan[1], obrys(LATKY[id]['perina'])]; i['masky'][0]['barva'] = masky.stred(im, kan[0]); i['masky'][2] = {'cast': 'textil', 'zpusob': 'latka', 'barva': masky.stred(im, kan[2])}; uloz_masku(kan, id)
         if id == 'postel': i['masky'] = [{'cast': 'textil', 'zpusob': 'latka', 'barva': masky.stred(im, m)}]; uloz_masku([m], id)
     uloz(im, id); L[id] = i
 def zmenseno(m, k): return np.asarray(Image.fromarray(m.astype(np.uint8) * 255).resize((m.shape[1] // k, m.shape[0] // k), Image.BILINEAR)) > 110
@@ -60,10 +63,10 @@ def textil(a, id):      # modrá látka v pokoji; světlá místa na ní a výji
     t = np.asarray(im) > 127; dira = nd.binary_fill_holes(t) & ~t; s, n = nd.label(dira); v = nd.sum(dira, s, range(1, n + 1)) if n else []
     return t | np.isin(s, [k + 1 for k in range(n) if v[k] < W * H * .003])
 def namalovano(a, id):      # kam sahá barva na papíře: i přes skoro bílá místa uvnitř, okraj je roztřepený jako štětcem
-    H, W, _ = a.shape; namal = nd.gaussian_filter((np.abs(nd.gaussian_filter(a, (1.2, 1.2, 0)) - 255).max(-1) > 7).astype(np.float32), 4) > .4; R = 46; p = np.pad(zmenseno(namal, 4), R + 6)
+    H, W, _ = a.shape; namal = nd.gaussian_filter((np.abs(nd.gaussian_filter(a, (1.2, 1.2, 0)) - 255).max(-1) > 7).astype(np.float32), 4) > .4; R = 46; jadro = nd.distance_transform_edt(~(nd.distance_transform_edt(namal) > 10)) <= 10; p = np.pad(zmenseno(jadro, 4), R + 6)      # úzké jazyky jsou jen zrno papíru
     p = nd.distance_transform_edt(nd.distance_transform_edt(~p) <= R) > R; p = nd.binary_fill_holes(p); s, n = nd.label(p); p = s == 1 + np.argmax(nd.sum(p, s, range(1, n + 1))) if n else p
     rng = np.random.default_rng(zlib.crc32(id.encode())); sum1, sum2 = (nd.gaussian_filter(rng.normal(0, 1, p.shape), q) for q in (5, 1.5)); p = nd.distance_transform_edt(p) - nd.distance_transform_edt(~p) + sum1 / sum1.std() * 2.2 + sum2 / sum2.std() * 1.1 > 3.5
-    p = np.asarray(Image.fromarray(p[R + 6:-R - 6, R + 6:-R - 6].astype(np.uint8) * 255).resize((W, H), Image.BICUBIC)) > 127; return nd.gaussian_filter((namal | p).astype(np.float32), 2)
+    p = np.asarray(Image.fromarray(p[R + 6:-R - 6, R + 6:-R - 6].astype(np.uint8) * 255).resize((W, H), Image.BICUBIC)) > 127; return nd.gaussian_filter((namal & (nd.distance_transform_edt(~p) < 14) | p).astype(np.float32), 2)
 def pozadi(id, cesta):
     a = papir(np.asarray(Image.open(cesta).convert('RGB')).astype(np.float32)); H, W, _ = a.shape; plocha = namalovano(a, id); a = doztracena(a, plocha); im = Image.fromarray(a.round().astype(np.uint8)); i = {'w': W, 'h': H, 'oblast': 2}
     if id.count('-') < 2 or '-noc' in id: uloz_masku([plocha * 0, plocha * 0, plocha], id)
