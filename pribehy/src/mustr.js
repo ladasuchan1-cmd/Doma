@@ -168,7 +168,7 @@ const Mustr = (() => {
           qv: ['dal', 'O čem se bude zdát? Vymyslete to spolu.', 'To je hezký sen. Kdo v něm ještě je?'] },
       ],
       kratke: [0, 1, 2, 3, 4, 5, 7],
-      po: { obrazy: [1, 5, 7], prevypraveni: ['Nejdřív je na stěně velký stín.', 'Potom ho {d} rozsvítí světlometem.', 'Nakonec všichni klidně spí.'],
+      po: { obrazy: [1, 5, 7], prevypraveni: ['Nejdřív je na stěně velký stín.', 'Potom {d} rozsvítí světlomet a pozná svůj stín.', 'Nakonec všichni klidně spí.'],
         aktivita: 'Zhasněte, rozsviťte lampičku a dělejte na stěně stíny: zajíčka, ptáčka, psa. Kdo hádá, šeptá.',
         zitra: 'Venku na slunci: „Kde máš stín? Dá se mu utéct?“ V knihovně nebo u spícího miminka: „Tady šeptáme.“' },
     },
@@ -180,7 +180,7 @@ const Mustr = (() => {
         { slovo: 'garáž', koren: 'garáž', vysvetleni: 'domeček pro auto' },
       ],
       strany: [
-        { misto: 'pokoj', doba: 'den', postavy: ['hafik', 'dite', 'bowie'], podoba: 'zvlast', poza: 'stoji', nalada: 'prekvapeni', rekvizita: 'kostky', zvuk: 'Bum!',
+        { misto: 'pokoj', doba: 'den', postavy: ['hafik', 'dite'], podoba: 'zvlast', poza: 'stoji', nalada: 'prekvapeni', rekvizita: 'kostky', zvuk: 'Bum!',
           t: 'Na koberci vede silnice. Jenže na ní leží kostky, knížka, míč i ponožka. Vrrrm… bum! „Haf, překážka!“ hlásí {p}.',
           k: 'Vrrrm… bum! Na silnici jsou kostky. „Haf, překážka!“ volá {p}.',
           qm: ['co', 'Co leží na silnici?', 'Kostky! Barevné kostky leží na silnici.'],
@@ -299,7 +299,7 @@ poza dítěte: stoji | mava | ukazuje | vysilacka | raduje | drzi (drží hračk
 nalada: radost | klid | starost | prekvapeni
 rekvizita: ${REKVIZITY.join(' | ')} | zadna
 zvuk: krátké citoslovce do obrázku, nejvýš 14 znaků, nebo prázdné
-Obrázek musí odpovídat textu strany.
+Obrázek musí odpovídat textu strany a jsou na něm jen postavy, které na ní opravdu jsou. Když se námět odehrává jinde, vyber nejpodobnější povolené místo (chata = pokoj, les = zahrada).
 
 Odpověz jen jedním objektem JSON přesně v tomto tvaru:
 {"nazev":"do 6 slov","slova":[{"slovo":"základní tvar","koren":"začátek slova, který je ve všech tvarech použitých v textu stejný","vysvetleni":"dětsky, do 10 slov"}],"strany":[{"text":"","misto":"","doba":"","postavy":[],"podoba":"","poza":"","nalada":"","rekvizita":"","zvuk":"","tip":{"typ":"","otazka":"","rozvin":""}}],"hra":{"nazev":"","postup":"krátká hra se zvuky nebo slabikami ze slov příběhu, 2–3 věty"},"po":{"obrazy":[číslo strany začátku, prostředku a konce, počítáno od 1],"prevypraveni":["Nejdřív …","Potom …","Nakonec …"],"aktivita":"hra bez obrazovky na téma příběhu, 2 věty","zitra":"dvě situace, kdy rodič zítra použije nová slova, s příkladem věty"}}`;

@@ -14,7 +14,7 @@
     textil: { '': ['#8FA6BD', 'šedomodré'], '#7FA183': ['', 'zelené'], '#D9A441': ['', 'hořčicové'], '#CF7F6B': ['', 'cihlové'], '#D7A6B3': ['', 'růžové'], '#B9B2A6': ['', 'béžové'] },
     stena: { '': ['#F6F3EC', 'jak jsou namalované'], '#DCE8DD': ['', 'světle zelené'], '#D9E6EE': ['', 'světle modré'], '#F6E6C9': ['', 'pískové'], '#F3DCD6': ['', 'růžové'] },
   };
-  const S = { n: kopie(VYCHOZI_N), mustr: kopie(M.VYCHOZI), pribeh: null, id: null, precteno: 0, malby: null, objednano: 0, strana: 0, panel: 'dite', zmeneno: false, celemalby: true, pise: null, knihy: [], sample: undefined, fotky: null, stahovani: undefined, sklad: 'pamet' };
+  const S = { n: kopie(VYCHOZI_N), mustr: kopie(M.VYCHOZI), pribeh: null, id: null, precteno: 0, malby: null, objednano: 0, strana: 0, panel: 'dite', zmeneno: false, celemalby: true, pise: null, knihy: [], sample: undefined, fotky: null, stahovani: undefined, sklad: 'ceka' };
 
   /* ---------- drobní pomocníci ---------- */
   function e(znacka, vl = {}, ...deti) {
@@ -44,15 +44,20 @@
     catch (err) { if (popisy.get(c) !== p) return; p.stav = 0; console.warn('Obrázek se nenačetl:', err?.message); if (obal && !obal.querySelector('.znovu')) obal.append(e('button', { type: 'button', class: 'znovu', onclick: ev => { ev.target.remove(); vykresli(c); } }, 'Obrázek se nenačetl, zkusit znovu')); }
     finally { if (popisy.get(c) === p) obal?.classList.remove('ceka'); }
   }
-  let sirkaKnihy = 0;
-  new ResizeObserver(() => { const w = $('#kniha').clientWidth; if (Math.abs(w - sirkaKnihy) < sirkaKnihy * 0.12) return; sirkaKnihy = w; for (const c of $('#kniha').querySelectorAll('canvas')) { const p = popisy.get(c); if (p) { p.stav = 0; if (p.videt) vykresli(c); } } }).observe($('#kniha'));
+  /* Otočení telefonu nebo jiná šířka okna: zůstane otevřená stejná strana a obrázky se překreslí v novém rozlišení. */
+  let sirkaKnihy = 0, sirkaObrazku = 0;
+  const drzStranu = () => $('#kniha').scrollTo({ left: S.strana * $('#kniha').clientWidth, behavior: 'instant' });
+  new ResizeObserver(() => {
+    const w = $('#kniha').clientWidth; if (!w || w === sirkaKnihy) return; sirkaKnihy = w; drzStranu(); if (Math.abs(w - sirkaObrazku) < sirkaObrazku * 0.12) return; sirkaObrazku = w;
+    for (const c of $('#kniha').querySelectorAll('canvas')) { const p = popisy.get(c); if (p) { p.stav = 0; if (p.videt) vykresli(c); } }
+  }).observe($('#kniha'));
   const kousek = (id, barvy, bryle) => async t => Obraz.kousek(t, id, barvy, bryle);
   const nahled = (id, w, h, barvy, bryle) => { const c = e('canvas', { width: w, height: h }); Obraz.kousek(c, id, barvy, bryle).catch(() => { }); return c; };
 
   /* ---------- příběh a jeho obrázky ---------- */
   const jeUkazka = (p, n) => p.zdroj === 'mustr' && n.zapletka === 'hledani' && n.tema === 'zachranari' && n.dite.vlasy === 'kratke' && !n.dite.barvaVlasu && !n.dite.plet && !n.dite.triko && !n.dite.bryle && n.hracka.typ === 'medved' && !n.hracka.barva && n.domov.styl === 'dub' && !n.domov.textil && !n.domov.stena;
   /* Celá strana namalovaná najednou: ukázkový příběh ji má v sobě, ostatní až po objednání. */
-  function malbaStrany(p, n, i, malby = S.malby) { if (!S.celemalby) return ''; if (malby) return malby[i + 1] || ''; if (!jeUkazka(p, n)) return ''; return 'obrazky/ukazka-' + (i < 0 ? 'obal' : p.strany[i]?.cislo + 1) + '.webp'; }
+  function malbaStrany(p, n, i, malby = S.malby) { if (!S.celemalby) return ''; if (malby) return /^(obrazky\/|\/_blob\/)/.test(malby[i + 1] || '') ? malby[i + 1] : ''; if (!jeUkazka(p, n) || (i >= 0 && p.strany[i]?.misto !== M.PRIBEHY.hledani.strany[p.strany[i]?.cislo]?.misto)) return ''; return 'obrazky/ukazka-' + (i < 0 ? 'obal' : p.strany[i]?.cislo + 1) + '.webp'; }
   const obalka = p => ({ ...(p.strany[0] || {}), misto: ['zahrada', 'hriste'].includes(p.strany[0]?.misto) ? p.strany[0].misto : 'pokoj', doba: 'den', postavy: ['hafik', 'dite', 'hracka', 'bowie'], podoba: 'zvlast', poza: 'mava', nalada: 'radost', rekvizita: '', zvuk: '', hafik: '' });
   function kresli(t, p, n, i, malby, bezTextu) {
     const s = i < 0 ? obalka(p) : p.strany[i], url = malbaStrany(p, n, i, malby), zvuk = bezTextu ? '' : s.zvuk;
@@ -76,26 +81,29 @@
       e('p', {}, 'Nechte dítě vyprávět podle obrázků. Stačí se ptát: „A co bylo potom?“'),
       e('div', { class: 'rady' }, [[p.hra.nazev, p.hra.postup], ['Hra bez obrazovky', p.po.aktivita], ['Nová slova zítra', p.po.zitra]].filter(x => x[1]).map(([a, b]) => e('div', {}, e('h3', {}, a), e('p', {}, b)))),
       razitka, e('div', {}, e('button', { type: 'button', onclick: async () => { S.precteno++; kresliRazitka(); await uloz(true); } }, 'Dočteno, započítat'))));
-    k.replaceChildren(obal, ...strany, konec); k.classList.toggle('bez-otazek', n.otazky === false);
-    S.strana = Math.min(strana, k.children.length - 1); requestAnimationFrame(() => { k.scrollTo({ left: S.strana * k.clientWidth, behavior: 'instant' }); kdeJsem(); });
+    hlidacVysky.disconnect(); k.replaceChildren(obal, ...strany, konec); for (const l of k.children) hlidacVysky.observe(l); k.classList.toggle('bez-otazek', n.otazky === false);
+    S.strana = Math.min(strana, k.children.length - 1); kdeJsem(); requestAnimationFrame(drzStranu);
     info();
   }
   /* Změnil se jen vzhled: text zůstává, překreslí se obrázky. */
   function prekresli() { for (const c of $('#kniha').querySelectorAll('canvas')) { const p = popisy.get(c); if (p) { popisy.set(c, { ...p, stav: 0 }); if (p.videt) vykresli(c); } } info(); }
-  function kdeJsem() { const k = $('#kniha'), d = k.children.length, i = S.strana; $('#kde').textContent = i === 0 ? 'Obálka' : i === d - 1 ? 'Po čtení' : `Strana ${i} z ${d - 2}`; $('#zpet').disabled = i === 0; $('#dal').disabled = i === d - 1; $('#upravit').disabled = i === 0 || i === d - 1; }
+  /* Knížka je vysoká jako otevřená strana, aby listování zůstalo hned pod ní. */
+  const vyska = () => { const k = $('#kniha'), l = k.children[S.strana]; k.style.height = document.body.classList.contains('cteni') || !l?.offsetHeight ? '' : l.offsetHeight + 'px'; };
+  const hlidacVysky = new ResizeObserver(vyska);
+  function kdeJsem() { const k = $('#kniha'), d = k.children.length, i = S.strana; $('#kde').textContent = i === 0 ? 'Obálka' : i === d - 1 ? 'Po čtení' : `Strana ${i} z ${d - 2}`; $('#zpet').disabled = i === 0; $('#dal').disabled = i === d - 1; $('#upravit').disabled = i === 0 || i === d - 1; vyska(); }
   const jdi = i => { const k = $('#kniha'), c = Math.max(0, Math.min(k.children.length - 1, i)); k.scrollTo({ left: c * k.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); k.children[c].scrollTop = 0; };
   function info() {
     const p = S.pribeh, el = $('#obrazky-info'), ma = S.malby || jeUkazka(p, S.n), odkaz = (t, f) => e('button', { type: 'button', onclick: f }, t);
     if (ma) el.replaceChildren(S.celemalby ? 'Každá strana je namalovaná celá najednou. ' : 'Obrázky jsou poskládané z namalovaných kousků. ', odkaz(S.celemalby ? 'Ukázat skládané obrázky' : 'Ukázat celé malby', () => { S.celemalby = !S.celemalby; prekresli(); }));
     else if (S.objednano) el.replaceChildren('Celé malby jsou objednané. Řekněte o ně Claudovi v konverzaci, ve které aplikace vznikla. Až je namaluje, objeví se tady samy.');
     else el.replaceChildren('Obrázky se skládají z ručně laděných maleb podle vašeho nastavení. ', S.sklad === 'db' ? odkaz('Objednat celé malby', async () => { S.objednano = Date.now(); await uloz(true); info(); }) : '');
-    $('#ulozit').textContent = S.id ? 'Uloženo v knihovničce' : 'Uložit do knihovničky'; $('#ulozit').disabled = !!S.id && !S.zmeneno;
+    const hotovo = !!S.id && !S.zmeneno; $('#ulozit').textContent = hotovo ? 'Uloženo v knihovničce' : S.id ? 'Uložit změny' : 'Uložit do knihovničky'; $('#ulozit').disabled = hotovo;
   }
   const hlas = (t, ms = 6000) => { $('#hlaska-knihy').textContent = t; clearTimeout(hlas.t); if (ms) hlas.t = setTimeout(() => { $('#hlaska-knihy').textContent = ''; }, ms); };
 
   /* ---------- ukládání: soukromá databáze přihlášeného, jinak tenhle prohlížeč ---------- */
   const sklad = { docs: {}, col: null,
-    async uloz(id, d) { if (this.col) await this.col.doc(id).set(d); else { this.docs[id] = d; this.mistne(); } },
+    async uloz(id, d) { if (this.col) await this.col.doc(id).set(d); else { this.docs[id] = d; if (S.sklad !== 'ceka') this.mistne(); else prijmi(this.docs); } },
     async smaz(id) { if (this.col) await this.col.doc(id).delete(); else { delete this.docs[id]; this.mistne(); } },
     mistne() { try { localStorage.setItem('pribehy-hafik', JSON.stringify(this.docs)); } catch { S.sklad = 'pamet'; } prijmi(this.docs); },
   };
@@ -122,9 +130,10 @@
     if (db) db.doc('mustr/hlavni').onSnapshot(s => { if (s.exists) { S.mustr = srovnejMustr(s.data()); if (!S.zmeneno && !S.id && S.pribeh.zdroj === 'mustr') novySestaveny(); if (location.hash === '#mustr') mustr(); } }, err => console.warn('Mustr:', err?.code));
     S.db = db; S.uziv = uziv;
     if (db && id) {
-      sklad.col = db.collection('data/users/' + id); S.sklad = 'db';
-      sklad.col.onSnapshot(s => { const d = {}; s.docs.forEach(x => { d[x.id] = kopie(x.data()); }); if (s.metadata?.fromCache && !s.docs.length) return; prijmi(d); }, err => { console.warn('Knihovnička:', err?.code); $('#kde-ulozeno').textContent = 'Knihovničku se teď nepodařilo načíst. Obnovte stránku.'; });
-    } else { try { sklad.docs = JSON.parse(localStorage.getItem('pribehy-hafik') || '{}') || {}; S.sklad = 'prohlizec'; } catch { S.sklad = 'pamet'; } prijmi(sklad.docs); }
+      sklad.col = db.collection('data/users/' + id); S.sklad = 'db'; const rozdelane = Object.entries(sklad.docs); sklad.docs = {};
+      for (const [k, d] of rozdelane) sklad.col.doc(k).set(d).catch(err => console.warn('Uložení:', err?.code)); const pozde = setTimeout(() => { S.pozde = true; if (location.hash === '#knihovnicka') knihovnicka(); }, 10000);
+      sklad.col.onSnapshot(s => { const d = {}; s.docs.forEach(x => { d[x.id] = kopie(x.data()); }); if (s.metadata?.fromCache && !s.docs.length) return; clearTimeout(pozde); S.pozde = false; prijmi(d); }, err => { clearTimeout(pozde); console.warn('Knihovnička:', err?.code); S.pozde = true; if (location.hash === '#knihovnicka') knihovnicka(); });
+    } else { try { sklad.docs = { ...JSON.parse(localStorage.getItem('pribehy-hafik') || '{}'), ...sklad.docs }; S.sklad = 'prohlizec'; } catch { S.sklad = 'pamet'; } if (S.sklad === 'prohlizec' && Object.keys(sklad.docs).length) sklad.mistne(); else prijmi(sklad.docs); }
     info();
   }
 
@@ -132,7 +141,9 @@
   let cekaUlozeni = 0;
   function zmena(co = 'vzhled') {
     S.zmeneno = true; const n = S.n;
-    if (S.pribeh.zdroj === 'mustr' && !S.id && co !== 'vzhled') novySestaveny(); else if (co === 'otazky') { $('#kniha').classList.toggle('bez-otazek', !n.otazky); } else prekresli();
+    if (co === 'otazky') { $('#kniha').classList.toggle('bez-otazek', !n.otazky); info(); }
+    else if (co !== 'vzhled' && S.pribeh.zdroj === 'mustr' && !S.pribeh.upraveno) novySestaveny();      // hotový příběh se složí znovu, uložená knížka zůstane, jak byla
+    else { prekresli(); if (co === 'text') hlas('Obrázky se změnily, text téhle knížky zůstává. Nové jméno, věk a hláska se použijí, až necháte napsat nový příběh.', 9000); }
     if (co === 'dej') autoTema(); stavPsani(); clearTimeout(cekaUlozeni); cekaUlozeni = setTimeout(() => sklad.uloz('nastaveni', kopie({ typ: 'nastaveni', n: S.n })).catch(() => { }), 1200);
   }
   function novySestaveny() { const n = S.n; if (!M.PRIBEHY[n.zapletka] && S.pribeh) { prekresli(); return; } S.pribeh = M.sestav(n, S.mustr); S.id = null; S.malby = null; S.objednano = 0; S.precteno = 0; postavKnihu(Math.min(S.strana, S.pribeh.strany.length + 1)); }
@@ -156,7 +167,7 @@
     try {
       let b; try { b = await createImageBitmap(f); } catch { stav.textContent = 'Tenhle soubor neumím otevřít. Zkuste fotku ve formátu JPG nebo PNG.'; return; }
       const k = Math.min(1, 1024 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
-      const maly = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86)), o = await S.sample.json(M.FOTKY[druh], { images: maly, cache: false });
+      const maly = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86)), o = await S.sample.json(M.FOTKY[druh], { images: [maly], cache: false });
       if (!o || o.jeTam === false) { stav.textContent = { dite: 'Na fotce nevidím dítě.', hracka: 'Na fotce nevidím hračku.', domov: 'Na fotce nevidím místnost.' }[druh] + ' Zkuste jinou fotku.'; return; }
       pouzij(druh, o); const novy = $('#foto-' + druh)?.closest('.fotka')?.querySelector('[role=status]'); if (novy) novy.textContent = 'Nastaveno: ' + (typeof o.popis === 'string' ? o.popis.slice(0, 160) : 'podle fotky') + '. Cokoli můžete změnit.';
     } catch (err) { stav.textContent = chybaAI(err, 'images_unavailable'); }
@@ -174,7 +185,7 @@
       return [e('div', { class: 'rada' }, vstup('Jméno', 'jmeno', n.jmeno, v => { n.jmeno = v; pozdeji(() => zmena('text'), 350); }), pole('Kdo to je', e('div', { class: 'volby' }, [['m', 'Kluk'], ['z', 'Holka']].map(([h, t]) => volba('rod', h, n.rod === h, v => { n.rod = v; zmena('text'); }, t))))),
         pole('Věk', e('div', { class: 'volby' }, [2, 3, 4, 5, 6].map(v => volba('vek', v, n.vek === v, x => { n.vek = x; zmena('text'); }, String(v))))),
         fotka('dite', 'Nastavit vzhled podle fotky'),
-        pole('Účes', e('div', { class: 'malby' }, Object.entries(VLASY).map(([k, t]) => volba('vlasy', k, d.vlasy === k, v => { d.vlasy = v; zmena(); }, [nahled('hlava-' + k, 150, 132, { vlasy: d.barvaVlasu, plet: d.plet }), e('span', {}, t)])))),
+        pole('Účes', e('div', { class: 'malby ucesy' }, Object.entries(VLASY).map(([k, t]) => volba('vlasy', k, d.vlasy === k, v => { d.vlasy = v; zmena(); }, [nahled('hlava-' + k, 150, 132, { vlasy: d.barvaVlasu, plet: d.plet }), e('span', {}, t)])))),
         barvy('Barva vlasů', 'barvaVlasu', d, 'barvaVlasu'), barvy('Pleť', 'plet', d, 'plet'), barvy('Triko', 'triko', d, 'triko'),
         e('label', { class: 'zaskrt' }, e('input', { type: 'checkbox', id: 'bryle', checked: d.bryle, onchange: ev => { d.bryle = ev.target.checked; zmena(); } }), 'Nosí brýle')];
     },
@@ -222,7 +233,7 @@
   function stavPsani(t, chyba) {
     const b = $('#napis'), n = S.n, el = $('#stav-psani'); $('#stop').hidden = !S.pise; b.disabled = !!S.pise || !S.sample || (n.zapletka === 'vlastni' && !n.vlastni.trim());
     el.className = chyba ? 'chyba' : ''; if (t !== undefined) { el.textContent = t; return; } if (S.pise) return;
-    el.textContent = S.sample === undefined ? 'Zjišťuju, jestli tu může psát Claude…' : !S.sample ? 'Nové příběhy tu teď Claude psát nemůže. Tři hotové příběhy se složí hned podle vašeho nastavení.' : n.zapletka === 'vlastni' && !n.vlastni.trim() ? 'Napište svůj nápad v části Děj.' : 'Píše Claude na váš účet, trvá to asi minutu. Hotová knížka se sama uloží.';
+    el.textContent = S.sample === undefined ? 'Zjišťuju, jestli tu může psát Claude…' : !S.sample ? 'Nové příběhy tu teď Claude psát nemůže. Tři hotové příběhy se složí hned podle vašeho nastavení.' : n.zapletka === 'vlastni' && !n.vlastni.trim() ? 'Napište svůj nápad v části Děj.' : (M.PRIBEHY[n.zapletka] ? 'Píše Claude na váš účet, trvá to asi minutu.' : `Zápletku „${M.ZAPLETKY[n.zapletka].nazev}“ napíše Claude na váš účet, trvá to asi minutu.`) + ' Hotová knížka se sama uloží.';
   }
   async function napis() {
     if (S.pise || !S.sample) return; const n = kopie(S.n), ac = S.pise = new AbortController(), stran = Math.max(5, M.VEK[n.vek].stran + (n.delka === 'kratsi' ? -2 : n.delka === 'delsi' ? 2 : 0)); stavPsani('Claude přemýšlí nad příběhem…');
@@ -230,7 +241,7 @@
       const o = await S.sample.json(M.zadani(n, S.mustr), { signal: ac.signal, cache: false, onText: ({ text: t }) => { const k = (t.match(/"text"\s*:/g) || []).length; if (k) stavPsani(k >= stran ? 'Dokončuju hry a otázky…' : `Píšu stranu ${k} z ${stran}…`); } });
       const p = M.uklid(o, n, S.mustr); if (!p) throw Object.assign(new Error('tvar'), { code: 'invalid_json' });
       S.pribeh = p; S.n = n; S.id = null; S.precteno = 0; S.malby = null; S.objednano = 0; S.celemalby = true; S.pise = null; postavKnihu(0); vykresliPanel(); stavPsani(); await uloz(true);
-      const z = M.kontrola(p, n).znacky; hlas(z.length ? `Hotovo. Na straně ${z[0].strana} je cizí značka „${z[0].znacka}“, upravte ji prosím.` : 'Hotovo, příběh je uložený v knihovničce.', 9000); $('#kniha').focus({ preventScroll: true }); $('#v-knizka').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const z = M.kontrola(p, n).znacky; hlas(z.length ? `Hotovo. Na straně ${z[0].strana} je cizí značka „${z[0].znacka}“, upravte ji prosím.` : 'Hotovo, příběh je uložený v knihovničce.', 9000); if (!$('#v-knizka').hidden) { $('#kniha').focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'smooth' }); }
     } catch (err) { S.pise = null; const t = chybaAI(err); stavPsani(t || undefined, !!t); }
   }
 
@@ -249,20 +260,21 @@
   async function tiskni() {
     const b = $('#tisk'); if (b.disabled) return; b.disabled = true; const p = kopie(S.pribeh), n = kopie(S.n), malby = S.malby;
     try {
-      const f = await Tisk.kniha(p, n, (c, i) => kresli(c, p, n, i, malby, false), (a, z) => hlas(`Připravuju stranu ${a} z ${z}…`, 0)), jmeno = (p.nazev.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'pribeh') + '.pdf';
+      const f = await Tisk.kniha(p, n, (c, i, bezTextu) => kresli(c, p, n, i, malby, bezTextu), (a, z) => hlas(`Připravuju stranu ${a} z ${z}…`, 0)), jmeno = (p.nazev.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'pribeh') + '.pdf';
       if (S.stahovani) await S.stahovani.save({ filename: jmeno, data: f }); else { const a = e('a', { href: URL.createObjectURL(f), download: jmeno }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
       hlas(`PDF je hotové (${cislo(f.size / 1e6)} MB). Tiskněte na A4 na výšku.`, 9000);
     } catch (err) { console.warn('Tisk:', err?.code || err?.message); hlas(err?.code === 'declined' ? '' : 'PDF se nepovedlo připravit. Zkuste to znovu.', 9000); } finally { b.disabled = false; }
   }
 
   /* ---------- čtení přes celé okno ---------- */
-  function cteni(ano) { document.body.classList.toggle('cteni', ano); if (ano) { document.documentElement.requestFullscreen?.().catch(() => { }); $('#kniha').focus({ preventScroll: true }); } else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => { }); requestAnimationFrame(() => { $('#kniha').scrollTo({ left: S.strana * $('#kniha').clientWidth, behavior: 'instant' }); }); }
+  function cteni(ano) { document.body.classList.toggle('cteni', ano); vyska(); if (ano) { document.documentElement.requestFullscreen?.().catch(() => { }); $('#kniha').focus({ preventScroll: true }); } else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => { }); requestAnimationFrame(drzStranu); }
 
   /* ---------- knihovnička ---------- */
   function otevriKnihu(k) { S.pribeh = kopie(k.pribeh); S.n = doplnN(k.n); S.id = k.id; S.precteno = k.precteno || 0; S.malby = k.malby || null; S.objednano = k.objednano || 0; S.celemalby = true; S.zmeneno = false; postavKnihu(0); vykresliPanel(); autoTema(); stavPsani(); location.hash = 'knizka'; }
   function knihovnicka() {
-    $('#kde-ulozeno').textContent = S.sklad === 'db' ? 'Vaše příběhy. Vidíte je jen vy, na každém zařízení, kde se přihlásíte.' : S.sklad === 'prohlizec' ? 'Příběhy uložené v tomhle prohlížeči.' : 'Knížky tu zůstanou jen do zavření stránky, ukládání teď není dostupné.';
-    const p = $('#police'); if (!S.knihy.length) { p.className = ''; p.replaceChildren(e('div', { class: 'prazdno' }, e('h3', {}, 'Zatím prázdno'), e('p', {}, 'Napsané příběhy se sem uloží samy. Hotový příběh uložíte tlačítkem pod knížkou.'), e('button', { type: 'button', class: 'plne', onclick: () => { location.hash = 'knizka'; } }, 'Otevřít knížku'))); return; }
+    $('#kde-ulozeno').textContent = S.sklad === 'db' ? 'Vaše příběhy. Vidíte je jen vy, na každém zařízení, kde se přihlásíte.' : S.sklad === 'prohlizec' ? 'Příběhy uložené v tomhle prohlížeči.' : S.sklad === 'ceka' ? 'Připojuju knihovničku…' : 'Knížky tu zůstanou jen do zavření stránky, ukládání teď není dostupné.';
+    const p = $('#police'); if (!nacteno && !S.knihy.length) { p.className = ''; p.replaceChildren(e('div', { class: 'prazdno' }, e('p', { role: 'status' }, S.pozde ? 'Knihovničku se teď nedaří načíst. Uložené knížky v ní zůstávají, zkuste to prosím za chvíli znovu.' : 'Načítám vaše knížky…'))); return; }
+    if (!S.knihy.length) { p.className = ''; p.replaceChildren(e('div', { class: 'prazdno' }, e('h3', {}, 'Zatím prázdno'), e('p', {}, 'Napsané příběhy se sem uloží samy. Hotový příběh uložíte tlačítkem pod knížkou.'), e('button', { type: 'button', class: 'plne', onclick: () => { location.hash = 'knizka'; } }, 'Otevřít knížku'))); return; }
     p.className = 'police'; p.replaceChildren(...S.knihy.map(k => e('article', { class: 'svazek' }, obrazek(e('canvas', { role: 'img', 'aria-label': 'Obálka: ' + k.pribeh.nazev }), t => kresli(t, k.pribeh, doplnN(k.n), -1, k.malby || null, true)),
       e('div', {}, e('h3', {}, k.pribeh.nazev), e('p', {}, `${k.n?.jmeno || 'Dítě'}, ${kratke(k.vytvoreno)}${k.precteno ? `, přečteno ${k.precteno}×` : ''}${k.objednano && !k.malby ? ', malby objednané' : ''}`),
         e('div', { class: 'akce' }, e('button', { type: 'button', class: 'plne', onclick: () => otevriKnihu(k) }, 'Číst'), e('button', { type: 'button', 'aria-label': `Smazat ${k.pribeh.nazev}`, onclick: () => otevri(e('h2', { id: 'okno-nadpis' }, 'Smazat knížku?'), e('p', {}, `„${k.pribeh.nazev}“ zmizí z knihovničky natrvalo.`), e('div', { class: 'volby' }, e('button', { type: 'button', class: 'plne', onclick: async () => { try { await sklad.smaz(k.id); if (S.id === k.id) { S.id = null; info(); } $('#okno').close(); } catch { $('#okno-obsah').append(e('p', { class: 'chyba' }, 'Smazat se to nepovedlo, zkuste to znovu.')); } } }, 'Smazat'), e('button', { value: 'ne' }, 'Nechat'))) }, 'Smazat'))))));
@@ -294,17 +306,22 @@
   const POHLEDY = { knizka: null, knihovnicka, mustr, proc };
   function ukaz() {
     const h = location.hash.slice(1), kde = h in POHLEDY ? h : 'knizka'; for (const k of Object.keys(POHLEDY)) $('#v-' + k).hidden = k !== kde; if (kde !== 'knizka' && document.body.classList.contains('cteni')) cteni(false);
-    let a; document.querySelectorAll('nav a').forEach(x => { const t = x.hash.slice(1) === kde; if (t) { x.setAttribute('aria-current', 'page'); a = x; } else x.removeAttribute('aria-current'); });
-    const r = a.getBoundingClientRect(), s = $('.silnice').getBoundingClientRect(); $('.silnice').style.setProperty('--auto-x', Math.round(Math.max(4, Math.min(s.width - 108, r.left + r.width / 2 - 52 - s.left))) + 'px'); POHLEDY[kde]?.();
-    if (kde === 'knizka') requestAnimationFrame(() => $('#kniha').scrollTo({ left: S.strana * $('#kniha').clientWidth, behavior: 'instant' }));
+    document.querySelectorAll('nav a').forEach(x => (x.hash.slice(1) === kde ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
+    zaparkuj(); POHLEDY[kde]?.(); if (kde === 'knizka') requestAnimationFrame(drzStranu); else scrollTo({ top: 0, behavior: 'instant' });
   }
+  /* Autíčko v záhlaví stojí pod otevřenou částí. */
+  function zaparkuj() { const a = $('nav [aria-current]')?.getBoundingClientRect(), s = $('.silnice').getBoundingClientRect(); if (a) $('.silnice').style.setProperty('--auto-x', Math.round(Math.max(4, Math.min(s.width - 87, a.left + a.width / 2 - 42 - s.left))) + 'px'); }
 
   function start(d) {
     if (d?.n) { S.n = doplnN(d.n); S.pribeh = d.pribeh || null; S.id = d.id || null; S.precteno = d.precteno || 0; S.strana = d.strana || 0; S.panel = PANELY[d.panel] ? d.panel : 'dite'; S.malby = d.malby || null; S.objednano = d.objednano || 0; S.zmeneno = !!d.zmeneno; }
     S.pribeh ??= M.sestav(S.n, S.mustr); postavKnihu(); vykresliPanel(); stavPsani(); autoTema(); ukaz(); pripojSluzby();
   }
-  const k = $('#kniha'); k.addEventListener('scroll', () => { const i = Math.round(k.scrollLeft / Math.max(1, k.clientWidth)); if (i !== S.strana) { S.strana = i; kdeJsem(); } }, { passive: true });
-  k.addEventListener('keydown', ev => { if (ev.target !== k) return; if (['ArrowRight', 'PageDown', ' '].includes(ev.key)) { ev.preventDefault(); jdi(S.strana + 1); } if (['ArrowLeft', 'PageUp'].includes(ev.key)) { ev.preventDefault(); jdi(S.strana - 1); } });
+  const k = $('#kniha'); k.addEventListener('scroll', () => { if (k.clientWidth !== sirkaKnihy) return; const i = Math.round(k.scrollLeft / Math.max(1, k.clientWidth)); if (i !== S.strana) { S.strana = i; kdeJsem(); } }, { passive: true });
+  /* Šipky listují, když je vybraná knížka nebo tlačítka pod ní, a při čtení přes celé okno vždycky. */
+  document.addEventListener('keydown', ev => {
+    if ($('#okno').open || ev.altKey || ev.ctrlKey || ev.metaKey || !(document.body.classList.contains('cteni') || ev.target.closest?.('#kniha, .listovani'))) return;
+    if (['ArrowRight', 'PageDown'].includes(ev.key) || (ev.key === ' ' && ev.target === k)) { ev.preventDefault(); jdi(S.strana + 1); } else if (['ArrowLeft', 'PageUp'].includes(ev.key)) { ev.preventDefault(); jdi(S.strana - 1); }
+  });
   addEventListener('keydown', ev => { if (ev.key === 'Escape' && document.body.classList.contains('cteni')) cteni(false); });
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('cteni')) cteni(false); });
   $('#zpet').onclick = () => jdi(S.strana - 1); $('#dal').onclick = () => jdi(S.strana + 1); $('#cist').onclick = () => cteni(true); $('#tisk').onclick = tiskni; $('#ulozit').onclick = () => uloz(); $('#upravit').onclick = upravStranu; $('#stop').onclick = () => S.pise?.abort();
@@ -312,7 +329,7 @@
   $('#panel').addEventListener('submit', ev => { ev.preventDefault(); napis(); });
   const zal = $('.zalozky'); zal.addEventListener('click', ev => { const p = ev.target.closest('[data-panel]')?.dataset.panel; if (p) { S.panel = p; vykresliPanel(); } });
   zal.addEventListener('keydown', ev => { const t = [...zal.children], i = t.findIndex(x => x.dataset.panel === S.panel), j = ev.key === 'ArrowRight' ? i + 1 : ev.key === 'ArrowLeft' ? i - 1 : -9; if (j > -9) { ev.preventDefault(); S.panel = t[(j + t.length) % t.length].dataset.panel; vykresliPanel(); t[(j + t.length) % t.length].focus(); } });
-  addEventListener('hashchange', ukaz); addEventListener('resize', () => pozdeji(ukaz, 200));
+  addEventListener('hashchange', ukaz); addEventListener('resize', zaparkuj); document.fonts?.ready.then(zaparkuj);
   const horke = globalThis.claude?.hot; horke?.snapshot?.(() => kopie({ n: S.n, pribeh: S.pribeh, id: S.id, precteno: S.precteno, strana: S.strana, panel: S.panel, malby: S.malby, objednano: S.objednano, zmeneno: S.zmeneno }));
   if (horke?.ready) horke.ready(start); else start(horke?.data ?? {});
 }

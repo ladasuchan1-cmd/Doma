@@ -16,8 +16,7 @@ const Tisk = (() => {
     return y;
   }
   const obyc = t => [{ t, druh: '' }];
-  /* Bílá papíru z malby se srovná na bílou stránky, aby kolem obrázku nebyl vidět obdélník. */
-  async function obrazek(x, kresli, i, l, y, w) { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(w * 640 / 1024); await kresli(c, i); const q = c.getContext('2d'); q.globalCompositeOperation = 'lighter'; q.fillStyle = 'rgb(5,6,9)'; q.fillRect(0, 0, c.width, c.height); x.drawImage(c, l, y, w, w * c.height / c.width); return y + w * c.height / c.width; }
+  async function obrazek(x, kresli, i, l, y, w, bezTextu) { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(w * 640 / 1024); await kresli(c, i, bezTextu); x.drawImage(c, l, y, w, w * c.height / c.width); return y + w * c.height / c.width; }
   function ramecek(x, l, y, w, h) { x.fillStyle = '#EAF1E7'; x.beginPath(); x.roundRect(l, y, w, h, 30); x.fill(); x.fillStyle = '#2B2622'; }
 
   async function kniha(p, n, kresli, postup = () => {}) {
@@ -27,11 +26,11 @@ const Tisk = (() => {
     { const [c, x] = list(); let y = await obrazek(x, kresli, -1, O - 40, 250, sw + 80); x.textAlign = 'center'; let v = 118; do { x.font = `800 ${v}px ${TITUL}`; v -= 4; } while (x.measureText(p.nazev).width > sw && v > 50); x.fillText(p.nazev, W / 2, y + 150); x.textAlign = 'left';
       y = pis(x, obyc(`Hlavní hrdina: ${n.jmeno}`), O, y + 170, sw, 42, 1.5, true); y += 70; x.font = `800 46px ${TITUL}`; if (p.slova.length) { x.textAlign = 'center'; x.fillText('Nová slova', W / 2, y); x.textAlign = 'left'; for (const s of p.slova) y = pis(x, [{ t: s.slovo, druh: 'slovo' }, { t: '  ' + s.vysvetleni, druh: '' }], O, y + 10, sw, 38, 1.55, true); } await hotovo(c); }
     for (const [i, s] of p.strany.entries()) {
-      const [c, x] = list(); let y = await obrazek(x, kresli, i, O - 50, 70, sw + 100); y = pis(x, Mustr.kousky(s.text, p.slova, p.refren), O + 20, y + 30, sw - 40, s.text.length > 330 ? 48 : 56);
+      const [c, x] = list(); let y = await obrazek(x, kresli, i, O - 50, 70, sw + 100); y = pis(x, Mustr.kousky(s.text, p.slova, p.refren), O + 20, y + 30, sw - 40, [[110, 80], [180, 70], [260, 62], [340, 55]].find(v => s.text.length < v[0])?.[1] || 48);      // krátký text větším písmem
       if (n.otazky !== false && s.tip?.otazka) { const mer = list()[1], h = pis(mer, obyc(s.tip.otazka), 0, 0, sw - 80, 40, 1.4) + (s.tip.rozvin ? pis(mer, obyc(s.tip.rozvin), 0, 0, sw - 80, 34, 1.4) : 0) + 104, ry = Math.max(y + 50, H - 130 - h); ramecek(x, O, ry, sw, h); let q = pis(x, [{ t: 'Povídejme si', druh: 'tucne' }], O + 40, ry + 14, sw - 80, 32, 1.3); q = pis(x, obyc(s.tip.otazka), O + 40, q + 2, sw - 80, 40, 1.4); if (s.tip.rozvin) pis(x, obyc(s.tip.rozvin), O + 40, q, sw - 80, 34, 1.4); }
       x.font = `700 32px ${PISMO}`; x.textAlign = 'center'; x.fillText(String(i + 1), W / 2, H - 52); await hotovo(c);
     }
-    { const [c, x] = list(); x.font = `800 78px ${TITUL}`; x.fillText('Po čtení', O, 200); let y = 250; const w = (sw - 60) / 3; let dole = y; for (const [j, i] of p.po.obrazy.entries()) { const l = O + j * (w + 30), yy = await obrazek(x, kresli, i, l, y, w); dole = Math.max(dole, pis(x, obyc(p.po.prevypraveni[j]), l + 6, yy, w - 12, 34, 1.35)); }
+    { const [c, x] = list(); x.font = `800 78px ${TITUL}`; x.fillText('Po čtení', O, 200); let y = 250; const w = (sw - 60) / 3; let dole = y; for (const [j, i] of p.po.obrazy.entries()) { const l = O + j * (w + 30), yy = await obrazek(x, kresli, i, l, y, w, true); dole = Math.max(dole, pis(x, obyc(p.po.prevypraveni[j]), l + 6, yy, w - 12, 34, 1.35)); }
       y = dole + 70; for (const [nadpis, t] of [['Povyprávějte to spolu', 'Zakryjte text a vyprávějte jen podle tří obrázků. Dítě mluví, vy se ptáte: A co bylo potom?'], [p.hra.nazev, p.hra.postup], ['Hra bez obrazovky', p.po.aktivita], ['Nová slova zítra', p.po.zitra]]) { if (!t) continue; x.font = `800 46px ${TITUL}`; x.fillText(nadpis, O, y); y = pis(x, obyc(t), O, y + 2, sw, 38, 1.45) + 86; }
       x.font = `400 34px ${PISMO}`; x.fillText('Přečteno (za první, druhé a třetí čtení vybarvěte kolečko):', O, H - 170); for (let j = 0; j < 3; j++) { x.beginPath(); x.arc(O + 40 + j * 110, H - 100, 34, 0, 7); x.lineWidth = 4; x.strokeStyle = '#BE372A'; x.stroke(); } await hotovo(c); }
     return new Blob([pdf(jpeg, p.nazev)], { type: 'application/pdf' });

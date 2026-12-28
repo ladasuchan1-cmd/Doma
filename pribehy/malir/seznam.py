@@ -48,7 +48,12 @@ AUTA = {
   'jine': "One small toy off-road car seen from the side, driving to the right: rounded leaf-green body, one white paw print on the door, spare wheel at the back, one round orange light on the roof, black rubber wheels",
   'sanitka': "One small toy ambulance van seen from the side, driving to the left: white body with one mint-green stripe, one large red heart on the side, one round blue light on the roof, black rubber wheels, no cross",
 }
-BARVA_AUTA = {'zachranari': "red toy fire engine with a short white ladder", 'zavody': "sunny yellow toy racing car with a white stripe", 'policie': "dark blue and white toy police car with a plain yellow star", 'jine': "leaf-green toy off-road car with a white paw print"}
+SPOJENI = {
+  'zachranari': "Change only this: the small grey metal thing on the car bonnet becomes one small round glossy blue flashing light, and a short white ladder lies along the side of the red car.",
+  'zavody': "Change only the car: it becomes a sunny yellow toy racing car with one white stripe, an empty white circle on the door and a small spoiler at the back. No blue light and no ladder.",
+  'policie': "Change only the car: it becomes a dark blue and white toy police car with one plain yellow star on the door and one small round blue light on the bonnet. No ladder.",
+  'jine': "Change only the car: it becomes a leaf-green toy off-road car with one white paw print on the door and one small round orange light on the bonnet. No ladder.",
+}
 HRACKY = {
   'medved': "One old-fashioned teddy bear sitting, honey-brown plush, button eyes, slightly worn", 'zajic': "One plush rabbit sitting, cream plush, long floppy ears, button eyes",
   'dinosaurus': "One plush dinosaur sitting, green plush with small yellow soft spikes, friendly face", 'panenka': "One rag doll sitting, brown yarn hair, red dotted dress, button eyes, stitched smile",
@@ -83,8 +88,9 @@ def ukoly(S):
     for z, t in {'starost': "sitting with ears turned sideways and sad worried eyes", 'prekvapeni': "standing with an arched back and raised tail, surprised, wide round eyes, small open mouth", 'spi': "curled up asleep on the ground, eyes closed, tail around the body"}.items():
         p('bowie', 'bowie-' + z, STYL + K + t + '.' + RUKA + POZADI, 544, 480 if z != 'starost' else 544, 5, ['bowie-radost'])
     for a, t in AUTA.items(): p('auta', 'auto-' + a, STYL + t + ", no lettering and no logo." + RUKA + POZADI, 576, 448)
-    for a, t in BARVA_AUTA.items():
-        p('spojeni', 'spojeni-' + a, STYL + f"The puppy from the first picture has magically merged with his little {t} into one friendly creature, composed like in the second picture: a small open toy car body on four black wheels with paw prints on the hubs, the puppy's head with long floppy brown ears and red collar rises from the middle of the car, looking to the left where the headlights are, his brown tail with a white tip wags at the back on the right, one round glossy blue flashing light behind him. Same painting style as the first picture." + RUKA + POZADI, 576, 576, 5, ['hafik-radost', '../skici/' + a])
+    # Hafík spojený s autem: první malba se jen upravuje, aby zůstal stejný výraz i postoj
+    for a, t in SPOJENI.items():
+        p('spojeni', 'spojeni-' + a, f"Edit the reference picture and keep everything else exactly the same: the same smiling puppy with long floppy brown ears, red collar and round yellow tag rising from the middle of a small open toy car, the same tail, the same wheels with paw prints on the hubs, the same direction, the same hand-painted watercolour style, paper and pale sage-green background. {t} No lettering, no signature.", 512, 512, 5, ['../skici/hafik-v-aute' if a == 'zachranari' else 'spojeni-zachranari'])
     p('spojeni', 'spojeni-bowie', STYL + "The kitten from the first picture has magically merged with her little white toy ambulance into one friendly creature, composed like in the second picture: a small white ambulance body with a mint-green stripe and a large red heart on four black wheels with paw prints on the hubs, the kitten's grey-blue tabby head with one green eye and one blue eye and a red collar rises from the front of the van on the right, her striped tail waves at the back, one round blue light. No cross. Same painting style as the first picture." + RUKA + POZADI, 576, 576, 5, ['bowie-radost', '../skici/bowie'])
     for h, t in HRACKY.items(): p('hracky', 'hracka-' + h, STYL + t + '.' + RUKA + POZADI, 416, 416)
     for h, t in VECI.items(): p('veci', 'vec-' + h, STYL + t + '.' + RUKA + POZADI, 384, 384)

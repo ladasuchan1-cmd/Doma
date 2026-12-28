@@ -35,15 +35,17 @@ nav a{padding:12px 10px;text-decoration:none;font-weight:700;white-space:nowrap;
 nav a:hover{text-decoration:underline;text-underline-offset:5px}
 nav a[aria-current]{color:var(--cervena)}
 .silnice{position:relative;height:50px;margin-top:8px;background:url(../obrazky/silnice.webp) center/auto 100% repeat-x #59656C}
-.silnice canvas{position:absolute;bottom:9px;left:0;width:104px;height:68px;transform:translateX(var(--auto-x,40px));transition:transform .7s cubic-bezier(.3,.8,.3,1)}
+.silnice canvas{position:absolute;bottom:12px;left:0;width:83px;height:54px;transform:translateX(var(--auto-x,40px));transition:transform .7s cubic-bezier(.3,.8,.3,1)}
 main{padding:28px 0 72px}
 
 /* knížka */
 .dvojice{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:28px;align-items:start}
-.kniha{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--papir);color:var(--tus);border-radius:10px;box-shadow:0 1px 0 #0001,0 18px 40px -18px #1d2c2566;overscroll-behavior-x:contain}
+.kniha{display:flex;align-items:flex-start;transition:height .25s;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--papir);color:var(--tus);border-radius:10px;box-shadow:0 1px 0 #0001,0 18px 40px -18px #1d2c2566;overscroll-behavior-x:contain}
 .kniha::-webkit-scrollbar{display:none}
 .list{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;position:relative}
 .obr{position:relative;aspect-ratio:1024/640;width:100%}
+/* papír v malbě je bílý, násobením splyne s papírem stránky */
+.obr canvas,.trojice canvas,.svazek canvas{mix-blend-mode:multiply}
 .obr canvas{width:100%;height:100%}
 .obr.ceka::after{content:"Maluju…";position:absolute;inset:0;display:grid;place-items:center;color:var(--tus-slabsi)}
 .list .text{font-size:clamp(20px,2.1vw,25px);line-height:1.5;padding:10px clamp(18px,5%,56px) 18px;max-width:40em;margin-inline:auto;text-wrap:pretty}
@@ -55,7 +57,7 @@ main{padding:28px 0 72px}
 .tip .r{color:#4B574F}
 .bez-otazek .tip{display:none}
 .obal .titul{font-size:clamp(32px,5vw,54px);font-weight:800;text-align:center;padding:4px 20px 8px}
-.obal .o{text-align:center;color:var(--tus-slabsi);padding:0 20px}
+.obal .o{text-align:center;text-wrap:balance;color:var(--tus-slabsi);padding:0 20px}
 .slova{list-style:none;margin:18px auto 30px;padding:0 20px;display:grid;gap:8px;max-width:640px;width:100%}
 .slova li{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;font-size:17px}
 .slova mark{font-weight:700;font-size:19px}
@@ -70,7 +72,7 @@ main{padding:28px 0 72px}
 .razitka svg{width:34px;height:34px;fill:#CFD8CE}.razitka svg.ano{fill:#BE372A}
 .kniha button{color:var(--tus);background:#fff;border-color:#C9CFC4}
 
-.listovani{display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 0 12px}
+.listovani{display:flex;align-items:center;justify-content:center;gap:18px;padding:10px 0;position:sticky;bottom:0;z-index:2;background:linear-gradient(transparent,var(--bg) 14px)}
 .listovani p{min-width:9.5em;text-align:center;font-weight:700}
 .kulate{width:52px;height:52px;padding:0;display:grid;place-items:center;flex:none}
 .kulate svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -93,12 +95,13 @@ main{padding:28px 0 72px}
 .volba{position:relative;display:grid;place-items:center;border:1.5px solid var(--cara);border-radius:14px;padding:8px 13px;min-height:44px;font-size:16px;line-height:1.2;cursor:pointer;background:var(--plocha)}
 .volba input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0}
 .volba:has(:checked){border-color:var(--cervena);box-shadow:inset 0 0 0 1.5px var(--cervena);font-weight:700}
-.malby{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.malby{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.malby.ucesy{grid-template-columns:repeat(5,1fr);gap:5px}.malby.ucesy .volba{font-size:13px;padding-inline:2px}
 .malby.pokoje{grid-template-columns:1fr 1fr}
 .malby .volba{padding:4px 4px 7px;gap:3px;font-size:14px;background:#F7F8F3;color:var(--tus);align-content:end}
 .malby canvas{width:100%;height:auto;border-radius:9px}
-.barvy{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.barvy .volba{width:44px;padding:0;border-radius:50%;background:var(--b);border-color:#0003}
+.barvy{display:grid;grid-template-columns:repeat(7,minmax(0,44px));gap:5px;justify-content:space-between;max-width:372px}
+.barvy .volba{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:var(--b);border-color:#0003}
 .barvy .volba:has(:checked){box-shadow:0 0 0 3px var(--plocha),0 0 0 6px var(--cervena)}
 .barvy .vlastni{background:conic-gradient(#d9402f,#f0b43a,#57a35c,#3f86b5,#8a5fa8,#d9402f)}
 .zaskrt{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
@@ -131,7 +134,7 @@ main>section>h2{margin-bottom:10px}
 .hrdina .podoby{display:grid;grid-template-columns:1fr 1.15fr 1.25fr;align-items:end;gap:4px}
 .hrdina canvas{width:100%;height:auto}
 .hrdina input{background:#fff;color:var(--tus);border-color:#C9CFC4}
-.kostra{list-style:none;counter-reset:k;margin:0 0 26px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}
+.kostra{list-style:none;counter-reset:k;margin:14px 0 30px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}
 .kostra li{counter-increment:k;display:grid;grid-template-columns:44px 1fr;gap:4px 10px;align-items:start}
 .kostra li::before{content:counter(k);width:42px;height:42px;border-radius:50%;background:var(--silnice);color:var(--na-silnici);display:grid;place-items:center;font:700 19px Grandstander,sans-serif}
 .kostra textarea{min-height:76px}
@@ -161,7 +164,7 @@ dialog::backdrop{background:#17231fb3}
 .cteni main{padding:0}
 .cteni .dvojice{display:block;width:100%}
 .cteni .kniha-sloupec{height:100dvh;display:grid;grid-template-rows:1fr auto;justify-items:center}
-.cteni .kniha{width:min(100vw,calc((100dvh - 84px)*1.02));max-width:1100px;height:calc(100dvh - 84px);border-radius:0 0 10px 10px}
+.cteni .kniha{align-items:stretch;transition:none;width:min(100vw,calc((100dvh - 84px)*1.02));max-width:1100px;height:calc(100dvh - 84px);border-radius:0 0 10px 10px}
 .cteni .list{overflow-y:auto}
 .cteni .listovani{padding:14px 0;gap:14px}
 .konec-cteni{display:none}.cteni .konec-cteni{display:inline-block}

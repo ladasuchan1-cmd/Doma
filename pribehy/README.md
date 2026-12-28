@@ -1,0 +1,55 @@
+# Příběhy Hafíka a Bowie
+
+Beta aplikace, která skládá dětské knížky na míru. Hrdinou je dítě, jeho hračka a domov, pomáhají mu pejsek Hafík
+(řídí autíčko vysílačkou) a kočička Bowie (jezdí se sanitkou). Děj drží jeden mustr, text je psaný tak, aby rozvíjel řeč:
+málo nových slov a často, zvuky, refrén, otázka na každé straně a převyprávění na konci. Proč zrovna takhle, je v
+[RESERSE.md](RESERSE.md).
+
+Běží jako soukromá stránka (artefakt) na claude.ai. Nemá vlastní server.
+
+## Co umí
+
+- **Knížka**: listování, čtení přes celé okno, uložení do PDF pro tisk na A4, úprava jedné strany.
+- **Nastavení**: jméno, věk 2–6, účes, vlasy, pleť, triko, brýle, hračka, zařízení domova, barvy textilu a stěn, téma, zápletka, hláska k procvičení.
+- **Tři hotové příběhy** se složí okamžitě i bez umělé inteligence. Nový příběh napíše Claude na účet toho, kdo má stránku otevřenou.
+- **Fotka** dítěte, hračky nebo pokoje jen předvyplní nastavení. Aplikace ji neukládá.
+- **Knihovnička**: soukromá pro každého přihlášeného. **Mustr**: společný, mění ho vlastník a editoři.
+- **Řeč**: u každého příběhu spočítá, kolikrát zazní nová slova a refrén, délku vět a otázky, a pozná cizí značky.
+
+## Soubory
+
+| Kde | Co |
+|---|---|
+| `index.html`, `src/styl.css`, `src/app.js` | stránka a její ovládání |
+| `src/mustr.js` | kostra příběhu, hotové příběhy, zadání pro Clauda, kontrola textu |
+| `src/obraz.js` | skládání malby: místnost, postavy, auta, přebarvení podle masek, denní doba |
+| `src/tisk.js` | PDF bez knihoven |
+| `src/reserse.js` | zásady a zdroje, které ukazuje část „Proč takhle“ |
+| `obrazky/` | malby pro stránku a `seznam.json` (velikost, kde postava stojí, masky) |
+| `malir/` | jak malby vznikly: seznam zadání, malování, vystřižení, masky |
+| `test/` | `node --test test/mustr.test.mjs` (bez prohlížeče) a `node --test test/stranka.mjs` (celá stránka v Chromiu) |
+
+## Jak vznikají obrázky
+
+Malby dělá otevřený model **FLUX.2 [klein] 4B** (licence Apache 2.0, dovoluje i komerční použití). Běží na běžném procesoru,
+nic se nikam neposílá. Postavy drží stejnou podobu díky předloze: první malba postavy se modelu ukazuje u všech dalších.
+Obrysy vystřihuje **BiRefNet lite** (MIT). Stránka sama malovat neumí, jen skládá a přebarvuje hotové malby.
+
+```
+python malir/seznam.py <slozka s malbami> [skupina …] > fronta.json    # zadání
+python malir/maluj.py fronta.json <slozka s malbami>                   # malování, asi 1–3 minuty na obrázek
+python malir/export.py <slozka s malbami> obrazky [id …]               # vystřižení, masky a seznam.json
+```
+
+Vedle skriptů musí být složky `model/` (FLUX.2-klein-4B) a `vystrihovac/model.onnx` (BiRefNet lite); do repozitáře nepatří.
+
+**Celé malby na objednávku.** Ukázkový příběh má každou stranu namalovanou celou najednou. U vlastní knížky je pod ní tlačítko
+„Objednat celé malby“: zapíše se k ní `objednano`, malby se udělají mimo stránku, nahrají do `obrazky/` a jejich adresy se
+zapíšou do pole `malby` (obálka a pak strany po řadě). Stránka je ukáže sama.
+
+## Hranice bety
+
+- Hrdinové, autíčka i texty jsou vlastní. Žádné značky ani postavy z televize; sanitka má srdíčko, červený kříž je chráněný znak.
+- Dítě v obrázku je malovaná postava podle vybraných rysů, ne podobizna z fotky.
+- Texty neviděl logoped ani učitelka z mateřské školy.
+- Pro veřejný provoz je potřeba vlastní server s malířem nebo placeným rozhraním, souhlas rodiče a zacházení s fotkami podle GDPR.

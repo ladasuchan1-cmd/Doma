@@ -9,7 +9,7 @@ from vystrih import vystrihni
 import masky
 VEN, CIL = sys.argv[1], sys.argv[2]; JEN = set(sys.argv[3:]); os.makedirs(CIL, exist_ok=True); SOUBOR = CIL + '/seznam.json'
 L = json.load(open(SOUBOR)) if os.path.exists(SOUBOR) else {}
-PAPIR = np.array([251, 250, 247.])
+PAPIR = np.array([258, 258, 258.])
 # kam se postava dívá: L = doleva, P = doprava (ostatní zepředu)
 SMER = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/smer.json'))
 def uloz(im, id, q=82): im.save(f'{CIL}/{id}.webp', quality=q, method=6, **({'alpha_quality': 85} if im.mode == 'RGBA' else {}))
@@ -53,7 +53,8 @@ def postava(id, cesta):
 def zmenseno(m, k): return np.asarray(Image.fromarray(m.astype(np.uint8) * 255).resize((m.shape[1] // k, m.shape[0] // k), Image.BILINEAR)) > 110
 def pozadi(id, cesta):
     a = np.asarray(Image.open(cesta).convert('RGB')).astype(np.float32); H, W, _ = a.shape; k = np.concatenate([a[:14].reshape(-1, 3), a[-14:].reshape(-1, 3), a[:, :14].reshape(-1, 3), a[:, -14:].reshape(-1, 3)])
-    sv = k[k.mean(1) > np.percentile(k.mean(1), 55)]; b = np.median(sv, 0); a = (a * (PAPIR / b if b.min() > 200 else 1)).clip(0, 255); im = Image.fromarray(a.astype(np.uint8))
+    sv = k[k.mean(1) > np.percentile(k.mean(1), 55)]; b = np.median(sv, 0); a = (a * (PAPIR / b if b.min() > 200 else 1)).clip(0, 255);      # papír = čistá bílá, zrno zůstane jen pod barvou
+    im = Image.fromarray(a.astype(np.uint8))
     hs = rgb2hsv(nd.gaussian_filter(a / 255, (1.5, 1.5, 0))); od, sy, ja = hs[..., 0] * 360, hs[..., 1], hs[..., 2]
     t = (od > 192) & (od < 240) & (sy > (.2 if '-noc' in id else .13)) & (ja > .25); s, n = nd.label(nd.binary_opening(t, iterations=2)); v = nd.sum(t, s, range(1, n + 1)) if n else []; yt = nd.center_of_mass(t, s, range(1, n + 1)) if n else []; t = np.isin(s, [k + 1 for k in range(n) if v[k] > W * H * .0016 and yt[k][0] < H * .63]) if n else t      # koberec na zemi do textilu nepatří
     if '-noc' not in id:   # světla na látce jsou skoro bílá: přidají se, když navazují na modrou a jsou blízko
@@ -64,7 +65,7 @@ def pozadi(id, cesta):
         s, n = nd.label(nd.binary_opening(sl, iterations=2) | t); t = np.isin(s, np.setdiff1d(np.unique(s[t]), [0])); t = nd.binary_closing(np.pad(t, 9), iterations=5)[9:-9, 9:-9]
     lak = nd.gaussian_filter(nd.binary_dilation(t, iterations=1).astype(np.float32), 1.4); i = {'w': W, 'h': H, 'oblast': 2}
     # kam sahá barva na papíře: plocha malby i se světlými místy uvnitř, okraj zůstane roztřepený
-    barva = (np.abs(nd.gaussian_filter(a, (1.2, 1.2, 0)) - PAPIR).max(-1) > 9); namal = nd.gaussian_filter(barva.astype(np.float32), 4) > .4; mal = zmenseno(namal, 4); mal = nd.binary_fill_holes(nd.binary_erosion(np.pad(nd.binary_dilation(mal, iterations=14), 20), iterations=14)[20:-20, 20:-20])
+    barva = (np.abs(nd.gaussian_filter(a, (1.2, 1.2, 0)) - 255).max(-1) > 7); namal = nd.gaussian_filter(barva.astype(np.float32), 4) > .4; mal = zmenseno(namal, 4); mal = nd.binary_fill_holes(nd.binary_erosion(np.pad(nd.binary_dilation(mal, iterations=14), 20), iterations=14)[20:-20, 20:-20])
     s, n = nd.label(mal); mal = s == 1 + np.argmax(nd.sum(mal, s, range(1, n + 1))) if n else mal; plocha = nd.gaussian_filter((namal | (np.asarray(Image.fromarray(mal.astype(np.uint8) * 255).resize((W, H), Image.BILINEAR)) > 127)).astype(np.float32), 2.5)
     if id.count('-') < 2 or '-noc' in id: uloz_masku([plocha * 0, plocha * 0, plocha], id)
     else:

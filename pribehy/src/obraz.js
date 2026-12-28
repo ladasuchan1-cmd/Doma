@@ -14,7 +14,7 @@ const Obraz = (() => {
   const pamet = new Map(), barevne = new Map();
   function nacti(url) {
     if (!pamet.has(url)) pamet.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.blob(); }).then(b => createImageBitmap(b)).catch(e => { pamet.delete(url); throw e; }));
-    return pamet.get(url);
+    const b = pamet.get(url); if (pamet.size > 48) pamet.delete(pamet.keys().next().value); return b;      // telefon by celou sbírku v paměti neunesl
   }
 
   /* Přebarví části obrázku podle masky (červený, zelený a modrý kanál = tři části). Stíny i zrno papíru zůstávají.
@@ -39,7 +39,7 @@ const Obraz = (() => {
         p[i] = r + (Math.min(255, n[0]) - r) * w; p[i + 1] = g + (Math.min(255, n[1]) - g) * w; p[i + 2] = b + (Math.min(255, n[2]) - b) * w;
       }
     }
-    x.putImageData(d, 0, 0); if (barevne.size > 60) barevne.delete(barevne.keys().next().value); barevne.set(klic, c); return c;
+    x.putImageData(d, 0, 0); if (barevne.size > 24) barevne.delete(barevne.keys().next().value); barevne.set(klic, c); return c;
   }
 
   /* Plocha papíru, na které je barva (z masky pozadí), jako průhlednost. */
@@ -109,7 +109,7 @@ const Obraz = (() => {
   function napis(x, t, cx, cy, barva = '#C8372D') {
     x.save(); x.translate(cx, cy); x.rotate(-0.09); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
     let v = t.length > 12 ? 50 : t.length > 7 ? 60 : 72; x.font = `800 ${v}px Grandstander, "Baloo 2", system-ui, sans-serif`; const w = x.measureText(t).width; if (w > 560) { v *= 560 / w; x.font = `800 ${v}px Grandstander, "Baloo 2", system-ui, sans-serif`; }
-    x.shadowColor = 'rgba(60,50,40,.28)'; x.shadowBlur = 5; x.shadowOffsetY = 3; x.strokeStyle = '#FBFAF7'; x.lineWidth = v * 0.3; x.strokeText(t, 0, 0); x.shadowColor = 'transparent'; x.fillStyle = barva; x.fillText(t, 0, 0); x.restore();
+    x.shadowColor = 'rgba(60,50,40,.28)'; x.shadowBlur = 5; x.shadowOffsetY = 3; x.strokeStyle = '#FFFFFF'; x.lineWidth = v * 0.3; x.strokeText(t, 0, 0); x.shadowColor = 'transparent'; x.fillStyle = barva; x.fillText(t, 0, 0); x.restore();
   }
 
   /* Nakreslí scénu do plátna. Vrací { chybi: [...] }, když se některá malba nenačetla. */
@@ -117,7 +117,7 @@ const Obraz = (() => {
     const L = await seznam(), r = rozpis(o, L), sirka = cil.width, mer = sirka / S, chybi = [];
     const bezpecne = p => p.catch(e => { chybi.push(e.message); return null; });
     const [poz, blesk, ...obr] = await Promise.all([bezpecne(vybarvi(r.pozadi, L[r.pozadi], r.barvyPozadi)), r.kusy.some(k => k.blesk) ? bezpecne(nacti(SLOZKA + 'zablesk.webp')) : null, ...r.kusy.map(k => bezpecne(vybarvi(k.id, L[k.id], k.barvy || {})))]);
-    const p = platno(sirka, V * mer), x = p.getContext('2d'); x.imageSmoothingQuality = 'high'; x.scale(mer, mer); x.fillStyle = '#FBFAF7'; x.fillRect(0, 0, S, V); if (poz) x.drawImage(poz, 0, 0, S, V);
+    const p = platno(sirka, V * mer), x = p.getContext('2d'); x.imageSmoothingQuality = 'high'; x.scale(mer, mer); x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, S, V); if (poz) x.drawImage(poz, 0, 0, S, V);
     const vrstva = platno(sirka, V * mer), y = vrstva.getContext('2d'); y.imageSmoothingQuality = 'high'; y.scale(mer, mer);
     r.kusy.forEach((k, n) => {
       const b = obr[n], i = L[k.id]; if (!b) return; const osa = i.kraj ? (i.kraj[0] + i.kraj[1]) / 2 : i.w / 2, zrcadlo = k.doleva !== undefined && i.smer && (i.smer === 'L') !== k.doleva;

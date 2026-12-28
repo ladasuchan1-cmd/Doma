@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import '../src/mustr.js';
 import '../src/obraz.js';
 import '../src/reserse.js';
+import { readFileSync } from 'node:fs';
 const { Mustr: M, Obraz, Reserse } = globalThis;
 const zaklad = { jmeno: 'Anička', rod: 'z', vek: 3, hracka: { jmeno: 'Zajda', typ: 'zajic' }, tema: 'zachranari', zapletka: 'hledani', mista: [], slova: [], hlaska: 'zadna', delka: 'stredni', domov: { styl: 'dub' } };
 
@@ -71,4 +72,18 @@ test('na obrázku je každý, kdo tam má být, a nikdo nepřečnívá', () => {
 test('každý zdroj rešerše má odkaz a každá zásada se o něj opírá', () => {
   for (const [k, z] of Object.entries(Reserse.zdroje)) { assert.match(z.u, /^https:\/\//, k); assert.ok(Reserse.skupiny[z.s], k); }
   for (const z of Reserse.zasady) { assert.ok(z.z.length >= 2, z.n); assert.ok(z.z.every(x => Reserse.zdroje[x]), z.n); assert.ok(z.z.some(x => Reserse.zdroje[x].precteno), z.n); }
+});
+
+test('dokument s rešerší jmenuje každý zdroj, který aplikace ukazuje', () => {
+  const md = readFileSync(new URL('../RESERSE.md', import.meta.url), 'utf8');
+  for (const [k, z] of Object.entries(Reserse.zdroje)) assert.ok(md.includes(z.u), `v RESERSE.md chybí ${k}: ${z.u}`);
+});
+
+test('zvýraznění slov nemění text a najde slovo i v jiném tvaru', () => {
+  for (const zapletka of Object.keys(M.PRIBEHY)) for (const vek of [2, 3, 5]) {
+    const p = M.sestav({ ...zaklad, zapletka, vek }, M.VYCHOZI);
+    for (const s of p.strany) assert.equal(M.kousky(s.text, p.slova, p.refren).map(k => k.t).join(''), s.text);
+  }
+  const k = M.kousky('Vezme vysílačku a pátrá.', [{ slovo: 'vysílačka', koren: 'vysílač' }, { slovo: 'pátrat', koren: 'pátr' }], '');
+  assert.deepEqual(k.filter(x => x.druh === 'slovo').map(x => x.t), ['vysílačku', 'pátrá']);
 });
