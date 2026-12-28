@@ -53,7 +53,7 @@
     for (const c of $('#kniha').querySelectorAll('canvas')) { const p = popisy.get(c); if (p) { p.stav = 0; if (p.videt) vykresli(c); } }
   }).observe($('#kniha'));
   const kousek = (id, barvy, bryle) => async t => Obraz.kousek(t, id, barvy, bryle);
-  const nahled = (id, w, h, barvy, bryle) => { const c = e('canvas', { width: w, height: h }); Obraz.kousek(c, id, barvy, bryle).catch(() => { }); return c; };
+  const nahled = (id, w, h, barvy, bryle) => { const c = e('canvas', { width: w, height: h }); Obraz.kousek(c, id, barvy, bryle).catch(err => { const v = c.closest('.volba'); if (err?.neni && v && !v.querySelector('input').checked) v.hidden = true; }); return c; };      // volba, ke které není malba, se nenabízí
 
   /* ---------- příběh a jeho obrázky ---------- */
   const jeUkazka = (p, n) => p.zdroj === 'mustr' && n.zapletka === 'hledani' && n.tema === 'zachranari' && n.dite.vlasy === 'kratke' && !n.dite.barvaVlasu && !n.dite.plet && !n.dite.triko && !n.dite.bryle && n.hracka.typ === 'medved' && !n.hracka.barva && n.domov.styl === 'dub' && !n.domov.textil && !n.domov.stena;

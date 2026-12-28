@@ -6,7 +6,7 @@ from scipy import ndimage as nd
 from skimage.color import rgb2hsv, hsv2rgb
 f = sys.argv[1]; z = 'vystrih/puvodni-' + os.path.basename(f)
 if not os.path.exists(z): shutil.copy(f, z)
-a = np.asarray(Image.open(z).convert('RGB')) / 255.; H, W, _ = a.shape; h = rgb2hsv(a); yy, xx = np.mgrid[:H, :W]; o = a.copy(); b = sys.argv[2:]
+a = np.asarray(Image.open(f).convert('RGB')) / 255.; H, W, _ = a.shape; h = rgb2hsv(a); yy, xx = np.mgrid[:H, :W]; o = a.copy(); b = sys.argv[2:]
 for i in range(0, len(b), 4):
     cx, cy, r = map(float, b[i:i + 3]); cil = 211 if b[i + 3] == 'modra' else 88; k = (xx - cx) ** 2 + (yy - cy) ** 2 < r * r; od = h[..., 0] * 360
     m = k & (h[..., 1] > .14) & (((od > 45) & (od < 170)) if b[i + 3] == 'modra' else ((od > 180) & (od < 245))); print(b[i + 3], int(m.sum()), 'px')

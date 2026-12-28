@@ -41,6 +41,9 @@ python malir/maluj.py fronta.json <slozka s malbami>                   # malová
 python malir/export.py <slozka s malbami> obrazky [id …]               # vystřižení, masky a seznam.json
 ```
 
+Každou malbu je potřeba prohlédnout. Model občas přidá postavu navíc, falešný podpis nebo splete barvu očí. Drobnosti opraví
+`malir/retus.py` (zahladí značku) a `malir/oko.py` (Bowie má jedno oko zelené a druhé modré), zbytek se namaluje znovu s jiným semínkem.
+
 Vedle skriptů musí být složky `model/` (FLUX.2-klein-4B) a `vystrihovac/model.onnx` (BiRefNet lite); do repozitáře nepatří.
 
 **Celé malby na objednávku.** Ukázkový příběh má každou stranu namalovanou celou najednou. U vlastní knížky je pod ní tlačítko

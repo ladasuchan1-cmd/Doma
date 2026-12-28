@@ -105,6 +105,10 @@ const Obraz = (() => {
     x.beginPath(); x.moveTo(a[0] + r, a[1]); x.quadraticCurveTo((a[0] + b[0]) / 2, a[1] - r * 0.35, b[0] - r, b[1]); x.moveTo(a[0] - r, a[1] - r * 0.1); x.lineTo(a[0] - r * 1.7, a[1] - r * 0.25); x.moveTo(b[0] + r, b[1] - r * 0.1); x.lineTo(b[0] + r * 1.7, b[1] - r * 0.25); x.stroke(); x.restore();
   }
 
+  /* Plátno na písmo nečeká, tak se počká tady (nejdéle tři vteřiny). Text v ukázce musí mít háčky, aby se načetla i česká část písma. */
+  let slibPisma = null;
+  const pismo = () => (slibPisma ??= Promise.race([Promise.resolve(globalThis.document?.fonts?.load?.('800 60px Grandstander', 'Haf, čmuch, šup, žbluňk!')).catch(() => { }), new Promise(r => setTimeout(r, 3000))]));
+
   /* Zvuk napsaný do obrázku: vystřižená písmena s bílým okrajem papíru. */
   function napis(x, t, cx, cy, barva = '#C8372D') {
     x.save(); x.translate(cx, cy); x.rotate(-0.09); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
@@ -131,18 +135,18 @@ const Obraz = (() => {
       const plocha = await bezpecne(oblast(r.pozadi, L[r.pozadi])), tm = platno(sirka, V * mer), t = tm.getContext('2d'); t.scale(mer, mer); if (plocha) t.drawImage(plocha, 0, 0, S, V); t.drawImage(vrstva, 0, 0, S, V); t.globalCompositeOperation = 'source-in'; t.fillStyle = g; t.fillRect(0, 0, S, V);
       x.save(); x.globalCompositeOperation = 'multiply'; x.drawImage(tm, 0, 0, S, V); x.restore();
     }
-    if (o.zvuk && !o.bezTextu) napis(x, String(o.zvuk).slice(0, 26), 512, ['zahrada', 'hriste'].includes(o.misto) ? 96 : 88);
+    if (o.zvuk && !o.bezTextu) { await pismo(); napis(x, String(o.zvuk).slice(0, 26), 512, ['zahrada', 'hriste'].includes(o.misto) ? 96 : 88); }
     cil.height = Math.round(V * mer); cil.getContext('2d').drawImage(p, 0, 0); return { chybi };
   }
 
   /* Celá strana namalovaná najednou (ukázkový příběh, malby na objednávku). */
   async function malba(cil, url, zvuk) {
-    const b = await nacti(url), h = cil.width * b.height / b.width; cil.height = Math.round(h); const x = cil.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, cil.width, cil.height);
+    const b = await nacti(url); if (zvuk) await pismo(); const h = cil.width * b.height / b.width; cil.height = Math.round(h); const x = cil.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, cil.width, cil.height);
     if (zvuk) { x.save(); x.scale(cil.width / S, cil.width / S); napis(x, zvuk, 512, 88); x.restore(); } return { chybi: [] };
   }
   /* Jedna malba samostatně (náhledy v nabídkách). */
   async function kousek(cil, id, barvy = {}, brejle = false) {
-    const L = await seznam(), i = L[id]; if (!i) throw new Error(id); const b = await vybarvi(id, i, barvy), x = cil.getContext('2d'), k = Math.min(cil.width / i.w, cil.height / i.h); x.clearRect(0, 0, cil.width, cil.height); x.imageSmoothingQuality = 'high';
+    const L = await seznam(), i = L[id]; if (!i) throw Object.assign(new Error(id), { neni: true }); const b = await vybarvi(id, i, barvy), x = cil.getContext('2d'), k = Math.min(cil.width / i.w, cil.height / i.h); x.clearRect(0, 0, cil.width, cil.height); x.imageSmoothingQuality = 'high';
     x.save(); x.translate((cil.width - i.w * k) / 2, (cil.height - i.h * k) / 2); x.scale(k, k); x.drawImage(b, 0, 0, i.w, i.h); if (brejle && i.oci) bryle(x, i.oci, k); x.restore();
   }
   return { S, V, scena, malba, kousek, rozpis, seznam, nacti, pozaDitete };
