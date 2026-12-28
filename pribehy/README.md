@@ -43,6 +43,11 @@ python malir/export.py <slozka s malbami> obrazky [id …]               # vyst�
 
 Každou malbu je potřeba prohlédnout. Model občas přidá postavu navíc, falešný podpis nebo splete barvu očí. Drobnosti opraví
 `malir/retus.py` (zahladí značku) a `malir/oko.py` (Bowie má jedno oko zelené a druhé modré), zbytek se namaluje znovu s jiným semínkem.
+Když se malba povedla až na jednu věc, dá se modelu jako předloha s pokynem „změň jen tohle“ (`UPRAVY` v `malir/seznam.py`);
+strana 7 ukázkové knížky je složená ze dvou maleb a vystřiženého Hafíka (`malir/strana7.py`).
+
+Přebarvení se řídí maskami. Dřevo a zeď se v místnostech poznají podle barvy, látky (peřina, pohovka, závěsy) mají navíc ručně
+obkreslené okraje v `malir/latky.json`. Vystřihování bere asi 7 GB paměti, `malir/davka.py` proto pouští každý obrázek zvlášť.
 
 Vedle skriptů musí být složky `model/` (FLUX.2-klein-4B) a `vystrihovac/model.onnx` (BiRefNet lite); do repozitáře nepatří.
 

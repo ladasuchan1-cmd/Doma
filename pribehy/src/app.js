@@ -128,7 +128,7 @@
     use('sample').then(async s => { S.sample = s; if (s) { try { const l = await s.limits?.(); S.fotky = l?.images || null; } catch { S.fotky = null; } } stavPsani(); vykresliPanel(); });
     use('downloads').then(d => { S.stahovani = d; });
     const [db, uziv] = await Promise.all([use('db'), use('user')]); let id = null; try { id = await uziv?.id?.(); } catch { id = null; }
-    if (db) db.doc('mustr/hlavni').onSnapshot(s => { if (s.exists) { S.mustr = srovnejMustr(s.data()); if (!S.zmeneno && !S.id && S.pribeh.zdroj === 'mustr') novySestaveny(); if (location.hash === '#mustr') mustr(); } }, err => console.warn('Mustr:', err?.code));
+    if (db) db.doc('mustr/hlavni').onSnapshot(s => { const novy = s.exists && srovnejMustr(s.data()); if (novy && JSON.stringify(novy) !== JSON.stringify(S.mustr)) { S.mustr = novy; if (!S.zmeneno && !S.id && S.pribeh.zdroj === 'mustr') novySestaveny(); if (location.hash === '#mustr') mustr(); } }, err => console.warn('Mustr:', err?.code));
     S.db = db; S.uziv = uziv;
     if (db && id) {
       sklad.col = db.collection('data/users/' + id); S.sklad = 'db'; const rozdelane = Object.entries(sklad.docs); sklad.docs = {};
@@ -284,14 +284,14 @@
   /* ---------- mustr ---------- */
   const srovnejMustr = d => { const v = kopie(M.VYCHOZI), t = (x, m, j) => (typeof x === 'string' && x.trim() ? x.replace(/[<>{}]/g, '').trim().slice(0, m) : j); return { hafik: t(d?.hafik, 24, v.hafik), bowie: t(d?.bowie, 24, v.bowie), zaklinadlo: t(d?.zaklinadlo, 60, v.zaklinadlo), refren: t(d?.refren, 140, v.refren), kroky: v.kroky.map((k, i) => t(d?.kroky?.[i], 240, k)) }; };
   function mustr() {
-    const m = kopie(S.mustr), stav = e('p', { role: 'status' }), uloz_ = async novy => { S.mustr = srovnejMustr(novy); try { if (S.db) { await S.db.doc('mustr/hlavni').set(kopie(S.mustr)); stav.textContent = 'Uloženo. Platí pro všechny další příběhy.'; } else stav.textContent = 'Platí do zavření stránky, ukládání tu teď není dostupné.'; } catch (err) { stav.textContent = err?.code === 'permission_denied' ? 'Mustr může měnit jen vlastník aplikace nebo spolupracovník.' : 'Uložit se to nepovedlo, zkuste to znovu.'; } if (S.pribeh.zdroj === 'mustr' && !S.id) novySestaveny(); };
+    const m = kopie(S.mustr), uloz_ = async (novy, znovu) => { let co; S.mustr = srovnejMustr(novy); try { if (S.db) { await S.db.doc('mustr/hlavni').set(kopie(S.mustr)); co = 'Uloženo. Platí pro všechny další příběhy.'; } else co = 'Platí do zavření stránky, ukládání tu teď není dostupné.'; } catch (err) { co = err?.code === 'permission_denied' ? 'Mustr může měnit jen vlastník aplikace nebo spolupracovník.' : 'Uložit se to nepovedlo, zkuste to znovu.'; } if (S.pribeh.zdroj === 'mustr' && !S.id) novySestaveny(); if (znovu) mustr(); $('#stav-mustru').textContent = co; };
     const jmeno = (k, popis) => { const v = e('input', { type: 'text', id: 'm-' + k, maxLength: 24, value: m[k], oninput: ev => { m[k] = ev.target.value; } }); return e('div', { class: 'pole' }, e('label', { for: 'm-' + k }, popis), v); };
     $('#mustr-obsah').replaceChildren(
       e('div', { class: 'hrdinove' }, [['hafik', 'Pejsek na vysílačku', ['hafik-radost', 'auto-' + S.n.tema, 'spojeni-' + S.n.tema], 'Řídí svoje autíčko vysílačkou. Když dítě řekne zaklínadlo, spojí se s ním do jedné postavy.'], ['bowie', 'Kočička se sanitkou', ['bowie-radost', 'auto-sanitka', 'spojeni-bowie'], 'Má jedno oko zelené a druhé modré. Na sanitce vozí srdíčko, červený kříž je chráněný znak.']].map(([k, n, obr, t]) => e('div', { class: 'hrdina' }, e('div', { class: 'podoby' }, obr.map(o => nahled(o, 260, 230))), jmeno(k, n), e('p', {}, t)))),
       e('h3', {}, 'Osm kroků, které má každý příběh'), e('p', { class: 'napoveda' }, 'Claude se jich drží v tomhle pořadí.'),
       e('ol', { class: 'kostra' }, m.kroky.map((k, i) => e('li', {}, e('textarea', { 'aria-label': `Krok ${i + 1}`, id: 'm-krok' + i, maxLength: 240, oninput: ev => { m.kroky[i] = ev.target.value; } }, k)))),
       e('div', { class: 'rada' }, e('div', { class: 'pole' }, e('label', { for: 'm-zaklinadlo' }, 'Zaklínadlo'), e('input', { type: 'text', id: 'm-zaklinadlo', maxLength: 60, value: m.zaklinadlo, oninput: ev => { m.zaklinadlo = ev.target.value; } }), e('p', { class: 'napoveda' }, `Říká se se jménem: „${m.hafik}, ${m.zaklinadlo}“`)), e('div', { class: 'pole' }, e('label', { for: 'm-refren' }, 'Refrén'), e('input', { type: 'text', id: 'm-refren', maxLength: 140, value: m.refren, oninput: ev => { m.refren = ev.target.value; } }), e('p', { class: 'napoveda' }, 'Vrací se aspoň třikrát. Ať končí rýmem, který dítě dořekne.'))),
-      e('div', { class: 'ulozeni' }, e('button', { type: 'button', class: 'plne', onclick: () => uloz_(m) }, 'Uložit mustr'), e('button', { type: 'button', onclick: async () => { await uloz_(kopie(M.VYCHOZI)); mustr(); } }, 'Vrátit původní'), stav));
+      e('div', { class: 'ulozeni' }, e('button', { type: 'button', class: 'plne', onclick: () => uloz_(m) }, 'Uložit mustr'), e('button', { type: 'button', onclick: () => uloz_(kopie(M.VYCHOZI), true) }, 'Vrátit původní'), e('p', { role: 'status', id: 'stav-mustru' })));
   }
 
   /* ---------- rešerše ---------- */
