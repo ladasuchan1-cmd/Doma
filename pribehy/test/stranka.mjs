@@ -80,7 +80,11 @@ test('chyby při psaní řekne lidsky a knížku nechá být', async () => {
 test('fotka nastaví vzhled a neuloží se', async () => {
   const { p, chyby, zavri } = await stranka(); await p.waitForSelector('#foto-dite'); await p.evaluate(() => window.__odpovedi.push({ json: { jeTam: true, vlasy: 'culiky', barvaVlasu: '#7B4F31', plet: '#E2B48C', bryle: true, triko: '#4C83AD', popis: 'hnědé culíky a modré triko' } }));
   await p.setInputFiles('#foto-dite', join(KOREN, 'obrazky', 'hafik-radost.webp')); await p.waitForFunction(() => document.querySelector('input[name=vlasy]:checked')?.value === 'culiky'); assert.equal(await p.evaluate(() => window.__dotazy[0].obrazku), 1); assert.ok(await p.isChecked('#bryle'));
-  await p.waitForTimeout(1500); const ulozeno = await p.evaluate(() => JSON.stringify([...window.__ulozene])); assert.ok(!/base64|data:image/.test(ulozeno)); assert.match(ulozeno, /culiky/); assert.deepEqual(chyby, []); await zavri();
+  await p.waitForTimeout(1500); const ulozeno = await p.evaluate(() => JSON.stringify([...window.__ulozene])); assert.ok(!/base64|data:image/.test(ulozeno)); assert.match(ulozeno, /culiky/); assert.match(ulozeno, /#7B4F31/); assert.match(await p.textContent('.fotka'), /účes, barva vlasů/);
+  // vlasy pod čepicí: účes i barva zůstanou, jak byly, změní se jen to, co je vidět
+  await p.evaluate(() => window.__odpovedi.push({ json: { jeTam: true, vlasy: '', barvaVlasu: '', plet: '#E2B48C', bryle: false, triko: '#D9A441', popis: 'žluté triko a čepice' } }));
+  await p.setInputFiles('#foto-dite', join(KOREN, 'obrazky', 'hafik-radost.webp')); await p.waitForFunction(() => !document.querySelector('#bryle').checked); assert.ok(await p.isChecked('input[name=vlasy][value=culiky]'));
+  await p.waitForTimeout(1500); const podruhe = await p.evaluate(() => JSON.stringify([...window.__ulozene])); assert.match(podruhe, /#7B4F31/); assert.match(podruhe, /#D9A441/); assert.deepEqual(chyby, []); await zavri();
 });
 
 test('uložená knížka se otevře se svým nastavením', async () => {

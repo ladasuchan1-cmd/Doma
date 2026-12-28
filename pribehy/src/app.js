@@ -161,7 +161,7 @@
     const stav = e('p', { class: 'napoveda', role: 'status' }), jde = S.sample && S.fotky;
     if (S.sample === undefined) return null;
     if (!jde) return e('p', { class: 'napoveda' }, 'Nastavení podle fotky tu teď není dostupné, vyberte vzhled ručně.');
-    return e('div', { class: 'fotka' }, e('span', { class: 'soubor' }, popis, e('input', { type: 'file', accept: 'image/*', id: 'foto-' + druh, 'aria-label': popis, onchange: ev => nactiFotku(druh, ev.target, stav) })), e('p', { class: 'napoveda' }, 'Fotku uvidí Claude jen kvůli tomuhle nastavení. Aplikace ji nikam neukládá, zůstanou jen vybrané barvy a tvary.'), stav);
+    return e('div', { class: 'fotka' }, e('span', { class: 'soubor' }, popis, e('input', { type: 'file', accept: 'image/*', id: 'foto-' + druh, 'aria-label': popis, onchange: ev => nactiFotku(druh, ev.target, stav) })), e('p', { class: 'napoveda' }, { dite: 'Nastaví se účes, barva vlasů, pleť, brýle a triko.', hracka: 'Nastaví se druh a barva hračky.', domov: 'Nastaví se nábytek a barva látek a stěn.' }[druh] + ' Fotku uvidí Claude jen kvůli tomu. Aplikace ji nikam neukládá, zůstanou jen vybrané barvy a tvary.'), stav);
   }
   async function nactiFotku(druh, vst, stav) {
     const f = vst.files?.[0]; vst.value = ''; if (!f) return; stav.textContent = 'Prohlížím fotku…';
@@ -175,7 +175,7 @@
   }
   const HEX = /^#[0-9a-f]{6}$/i, hex = x => (HEX.test(x) ? x : '');
   function pouzij(druh, o) {
-    const n = S.n; if (druh === 'dite') n.dite = { vlasy: VLASY[o.vlasy] ? o.vlasy : n.dite.vlasy, barvaVlasu: hex(o.barvaVlasu), plet: hex(o.plet), bryle: o.bryle === true, triko: hex(o.triko) };
+    const n = S.n; if (druh === 'dite') n.dite = { vlasy: VLASY[o.vlasy] ? o.vlasy : n.dite.vlasy, barvaVlasu: hex(o.barvaVlasu) || n.dite.barvaVlasu, plet: hex(o.plet) || n.dite.plet, bryle: o.bryle === true, triko: hex(o.triko) || n.dite.triko };
     if (druh === 'hracka') { n.hracka.typ = HRACKY[o.typ] ? o.typ : n.hracka.typ; n.hracka.barva = hex(o.barva); }
     if (druh === 'domov') { n.domov = { styl: M.DOMOVY[o.styl] ? o.styl : n.domov.styl, textil: hex(o.textil), stena: hex(o.stena), popis: typeof o.popis === 'string' ? o.popis.slice(0, 200) : n.domov.popis }; }
     vykresliPanel(); zmena();
