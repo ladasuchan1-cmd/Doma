@@ -65,7 +65,7 @@ def namalovano(a, id):      # kam sahá barva na papíře: i přes skoro bílá 
     rng = np.random.default_rng(zlib.crc32(id.encode())); sum1, sum2 = (nd.gaussian_filter(rng.normal(0, 1, p.shape), q) for q in (5, 1.5)); p = nd.distance_transform_edt(p) - nd.distance_transform_edt(~p) + sum1 / sum1.std() * 2.2 + sum2 / sum2.std() * 1.1 > 3.5
     p = np.asarray(Image.fromarray(p[R + 6:-R - 6, R + 6:-R - 6].astype(np.uint8) * 255).resize((W, H), Image.BICUBIC)) > 127; return nd.gaussian_filter((namal | p).astype(np.float32), 2)
 def pozadi(id, cesta):
-    a = papir(np.asarray(Image.open(cesta).convert('RGB')).astype(np.float32)); H, W, _ = a.shape; im = Image.fromarray(a.astype(np.uint8)); plocha = namalovano(a, id); i = {'w': W, 'h': H, 'oblast': 2}
+    a = papir(np.asarray(Image.open(cesta).convert('RGB')).astype(np.float32)); H, W, _ = a.shape; plocha = namalovano(a, id); a = doztracena(a, plocha); im = Image.fromarray(a.round().astype(np.uint8)); i = {'w': W, 'h': H, 'oblast': 2}
     if id.count('-') < 2 or '-noc' in id: uloz_masku([plocha * 0, plocha * 0, plocha], id)
     else:
         hs = rgb2hsv(nd.gaussian_filter(a / 255, (1.5, 1.5, 0))); t = textil(a, id); lak = nd.gaussian_filter(nd.binary_dilation(t, iterations=1).astype(np.float32), 1.4)
@@ -74,10 +74,15 @@ def pozadi(id, cesta):
     uloz(im, id, 80); L[id] = i
 def papir(a):      # papír kolem malby srovná na čistou bílou
     k = np.concatenate([a[:14].reshape(-1, 3), a[-14:].reshape(-1, 3), a[:, :14].reshape(-1, 3), a[:, -14:].reshape(-1, 3)]); b = np.median(k[k.mean(1) > np.percentile(k.mean(1), 55)], 0); return (a * (PAPIR / b if b.min() > 200 else 1)).clip(0, 255)
-def strana(id, cesta): Image.fromarray(papir(np.asarray(Image.open(cesta).convert('RGB')).astype(np.float32)).astype(np.uint8)).save(f'{CIL}/{id}.webp', quality=84, method=6)
-def silnice(cesta):
-    im = Image.open(cesta).convert('RGB'); y0, y1 = SMER.get('silnice', [0, im.height]); im = im.crop((8, y0, im.width - 8, y1)); v = 112; im = im.resize((round(im.width * v / im.height), v), Image.LANCZOS)
-    o = Image.new('RGB', (im.width * 2, v)); o.paste(im, (0, 0)); o.paste(im.transpose(Image.FLIP_LEFT_RIGHT), (im.width, 0)); o.save(CIL + '/silnice.webp', quality=80, method=6)      # zrcadlově, ať pás navazuje
+def doztracena(a, plocha):      # zrno papíru se kolem malby vytratí do čisté bílé, jinak je na stránce vidět hrana obrázku
+    H, W = plocha.shape; m = np.clip(nd.gaussian_filter((nd.distance_transform_edt(plocha < .5) < 20).astype(np.float32), 9), 0, 1); y, x = np.mgrid[:H, :W]
+    return 255 - (255 - a) * (m * np.clip(np.minimum.reduce([x, W - 1 - x, y, H - 1 - y]) / 14, 0, 1))[..., None]
+def strana(id, cesta): a = papir(np.asarray(Image.open(cesta).convert('RGB')).astype(np.float32)); Image.fromarray(doztracena(a, namalovano(a, id)).round().astype(np.uint8)).save(f'{CIL}/{id}.webp', quality=84, method=6)
+def silnice(cesta, vrch=14, kraj=74, dole=221, x0=170, x1=1363):      # pás silnice, nad ním tráva bez podkladu; řez vede středem čárky, takže zrcadlově navazuje
+    a = np.asarray(Image.open(cesta).convert('RGB')).astype(np.float32)[vrch:dole, x0:x1]; h = kraj - vrch; t = a[:h]; d = np.median(np.asarray(Image.open(cesta).convert('RGB')).astype(np.float32)[2:12].reshape(-1, 3), 0)
+    zr = t[..., 1] - t[..., 0] - (d[1] - d[0]); A = np.maximum.reduce([zr / 46, (-zr - 24) / 60, (t[..., 2] - d[2] - 16) / 40]); A = np.clip((nd.gaussian_filter(A, .6) - .2) / .6, 0, 1)      # zelená, červená a bílá, letokruhy ne
+    F = np.where(A[..., None] > .04, (t - (1 - A[..., None]) * d) / np.maximum(A, .04)[..., None], t).clip(0, 255)
+    o = np.dstack([np.concatenate([F, a[h:]]), np.concatenate([A * 255, np.full((a.shape[0] - h, a.shape[1]), 255.)])]); im = Image.fromarray(np.concatenate([o, o[:, ::-1]], 1).astype(np.uint8), 'RGBA'); v = 142; uloz(im.resize((round(im.width * v / im.height), v), Image.LANCZOS), 'silnice', 80)
 def zablesk(cesta):
     a = np.asarray(Image.open(cesta).convert('RGB')).astype(np.float32); b = np.median(np.concatenate([a[:10].reshape(-1, 3), a[:, :10].reshape(-1, 3)]), 0); p = np.clip(a / b, 0, 1); A = np.clip((1 - p.min(-1)) * 1.25 - .05, 0, 1); F = np.where(A[..., None] > .03, (p - (1 - A[..., None])) / np.maximum(A, .03)[..., None], 1).clip(0, 1)
     H, W = A.shape; y, x = np.mgrid[0:H, 0:W]; A *= np.clip((.5 - np.hypot(x / W - .5, y / H - .5)) / .04, 0, 1); im = Image.fromarray(np.dstack([F * 255, A * 255]).astype(np.uint8), 'RGBA'); uloz(im, 'zablesk')
