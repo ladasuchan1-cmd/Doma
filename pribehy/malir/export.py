@@ -52,8 +52,9 @@ def postava(id, cesta):
         w = np.clip(1.6 - od / 13, 0, 1) * np.clip((Lb[..., 0] - 14) / 14, 0, 1) * (A > .5); m = nd.gaussian_filter(w, 1); i['masky'] = [{'cast': 'hlavni', 'zpusob': 'latka', 'barva': masky.stred(im, m)}]; uloz_masku([m], id)
     if id == 'postel' or id.endswith('-spi') and id.startswith('dite'):
         a = np.asarray(im.convert('RGB')) / 255.; hs = rgb2hsv(a); m = nd.gaussian_filter(((hs[..., 0] * 360 > 185) & (hs[..., 0] * 360 < 245) & (hs[..., 1] > .1) & (A > .5)).astype(np.float32), 1.2)
-        if id in LATKY:      # spící dítě: účes má barvu jako dřevo postele, proto jsou vlasy i peřina obkreslené ručně
-            def obrys(body): b = Image.new('L', (im.width * 4, im.height * 4)); [ImageDraw.Draw(b).polygon([(x * 4, y * 4) for x, y in q], fill=255) for q in body]; return nd.gaussian_filter(np.asarray(b.resize(im.size, Image.LANCZOS)) / 255., .7)
+        def obrys(body): b = Image.new('L', (im.width * 4, im.height * 4)); [ImageDraw.Draw(b).polygon([(x * 4, y * 4) for x, y in q], fill=255) for q in body]; return nd.gaussian_filter(np.asarray(b.resize(im.size, Image.LANCZOS)) / 255., .7)
+        if id == 'postel': m = obrys(LATKY[id]['perina'])
+        elif id in LATKY:      # spící dítě: účes má barvu jako dřevo postele, proto jsou vlasy i peřina obkreslené ručně
             kan = [obrys(LATKY[id]['vlasy']) * (1 - kan[1]), kan[1], obrys(LATKY[id]['perina'])]; i['masky'][0]['barva'] = masky.stred(im, kan[0]); i['masky'][2] = {'cast': 'textil', 'zpusob': 'latka', 'barva': masky.stred(im, kan[2])}; uloz_masku(kan, id)
         if id == 'postel': i['masky'] = [{'cast': 'textil', 'zpusob': 'latka', 'barva': masky.stred(im, m)}]; uloz_masku([m], id)
     uloz(im, id); L[id] = i
@@ -79,7 +80,7 @@ def pozadi(id, cesta):
     elif id.count('-') < 2 or '-noc' in id: uloz_masku([plocha * 0, plocha * 0, plocha], id)
     else:
         hs = rgb2hsv(nd.gaussian_filter(a / 255, (1.5, 1.5, 0))); t = textil(a, id); lak = nd.gaussian_filter(nd.binary_dilation(t, iterations=1).astype(np.float32), 1.4)
-        yy = np.linspace(0, 1, H)[:, None]; st = (plocha > .5) & (hs[..., 1] < .2) & (hs[..., 2] > .74) & ~t; st = nd.gaussian_filter(st.astype(np.float32), 2.2) * np.clip((.66 - yy) / .12, 0, 1)
+        yy = np.linspace(0, 1, H)[:, None]; st = (plocha > .5) & (hs[..., 1] < (.45 if id.endswith('-borovice') else .2)) & (hs[..., 2] > .74) & ~t; st = nd.gaussian_filter(st.astype(np.float32), 2.2) * np.clip((.66 - yy) / .12, 0, 1)
         i['masky'] = [{'cast': 'textil', 'zpusob': 'latka', 'barva': masky.stred(im, lak)}, {'cast': 'stena', 'zpusob': 'lazura', 'barva': [255, 255, 255]}]; uloz_masku([lak, st, plocha], id)
     uloz(im, id, 80); L[id] = i
 def papir(a):      # papír kolem malby srovná na čistou bílou

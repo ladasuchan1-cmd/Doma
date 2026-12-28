@@ -21,6 +21,7 @@ const Obraz = (() => {
      zpusob: 'latka' = jedna barva s odstíny (vlasy, triko, textil, plyš), 'plet' = posun barvy (tvářičky zůstanou růžové), 'lazura' = průhledný nátěr. */
   async function vybarvi(id, info, barvy) {
     const casti = (info.masky || []).map((m, i) => ({ ...m, i, cil: barvy[m.cast] })).filter(m => HEX.test(m.cil || '') && m.cil.toLowerCase() !== (m.vychozi || '').toLowerCase());
+    if (HEX.test(barvy.drevo || '')) casti.push({ cast: 'drevo', zpusob: 'lazura', cil: barvy.drevo, i: -1 });      // dřevo postele: žluté až hnědé odstíny mimo vlasy, pleť a látku
     const obr = await nacti(SLOZKA + id + '.webp');
     if (!casti.length) return obr;
     const klic = id + casti.map(m => m.cast + m.cil).join('');
@@ -29,10 +30,10 @@ const Obraz = (() => {
     x.drawImage(obr, 0, 0); mx.drawImage(maska, 0, 0, c.width, c.height);
     const d = x.getImageData(0, 0, c.width, c.height), p = d.data, m = mx.getImageData(0, 0, c.width, c.height).data;
     for (const k of casti) {
-      const cil = rgb(k.cil), z = k.barva, jz = Math.max(12, jas(z)), i0 = k.i;
+      const cil = rgb(k.cil), z = k.barva || [255, 255, 255], jz = Math.max(12, jas(z)), i0 = k.i;
       for (let i = 0; i < p.length; i += 4) {
-        const w = m[i + i0] / 255; if (w < 0.03 || !p[i + 3]) continue;
-        const r = p[i], g = p[i + 1], b = p[i + 2]; let n;
+        const r = p[i], g = p[i + 1], b = p[i + 2], w = i0 < 0 ? Math.max(0, 1 - (m[i] + m[i + 1] + m[i + 2]) / 255) * Math.min(1, Math.max(0, ((r - b) / Math.max(40, r) - 0.08) / 0.08)) : m[i + i0] / 255; let n;
+        if (w < 0.03 || !p[i + 3]) continue;
         if (k.zpusob === 'latka') { const s = (0.299 * r + 0.587 * g + 0.114 * b) / jz; n = s <= 1 ? cil.map(v => v * s) : cil.map(v => v + (255 - v) * Math.min(1, (s - 1) * 0.75)); }
         else if (k.zpusob === 'plet') n = [r * cil[0] / z[0], g * cil[1] / z[1], b * cil[2] / z[2]];
         else n = [r * cil[0] / 255, g * cil[1] / 255, b * cil[2] / 255];
@@ -56,13 +57,16 @@ const Obraz = (() => {
   /* Závěsy v nočním pokoji dostanou stejné noční zastínění jako postavy a peřina. */
   const vNoci = h => h && '#' + rgb(h).map((v, i) => Math.round(v * 0.66 + [43, 58, 102][i] * 0.34).toString(16).padStart(2, '0')).join('');
 
+  /* Průhledný nátěr, kterým postel dostane dřevo ostatního nábytku. */
+  const DREVO = { borovice: '#FFCB78', orech: '#93654A' };
+
   /* Rozpis scény: co se kam nakreslí. Čistá funkce, zkouší se bez prohlížeče. */
   function rozpis(o, L) {
     const d = o.dite || {}, vlasy = L['dite-' + d.vlasy + '-stoji'] ? d.vlasy : 'kratke', tema = [o.tema, 'jine'].find(k => L['auto-' + k]) || 'zachranari';
     const noc = o.doba !== 'den', loz = o.misto === 'loznice', spi = o.poza === 'spi' && loz, styl = o.domov?.styl || 'dub';
     const kandidati = ['pokoj', 'obyvak', 'kuchyn', 'koupelna', 'loznice'].includes(o.misto) ? [`misto-${o.misto}${loz && noc ? '-noc' : ''}-${styl}`, `misto-${o.misto}${loz && noc ? '-noc' : ''}-dub`] : ['misto-' + o.misto];
     const pozadi = kandidati.find(k => L[k]) || 'misto-pokoj-dub';
-    const bd = { vlasy: d.barvaVlasu, plet: d.plet, triko: d.triko, textil: o.domov?.textil }, bh = { hlavni: o.hracka?.barva }, kusy = [], ma = n => (o.postavy || []).includes(n);
+    const bd = { vlasy: d.barvaVlasu, plet: d.plet, triko: d.triko, textil: o.domov?.textil, drevo: o.poza === 'spi' ? DREVO[o.domov?.styl] : undefined }, bh = { hlavni: o.hracka?.barva }, kusy = [], ma = n => (o.postavy || []).includes(n);
     const hr = L['hracka-' + o.hracka?.typ] ? o.hracka.typ : 'medved';
     const mira = (id, v) => { const i = L[id], k = v / (i.pata - (i.vrch || 0)); return { k, w: ((i.kraj?.[1] ?? i.w) - (i.kraj?.[0] ?? 0)) * k }; };
     const hi = L['hracka-' + hr], hm = v => (hi?.kraj ? v * Math.min(1, 0.95 * (hi.pata - (hi.vrch || 0)) / (hi.kraj[1] - hi.kraj[0])) : v); // široká hračka (autíčko) nesmí být větší než klín
@@ -90,7 +94,7 @@ const Obraz = (() => {
     const mz = jednotky.length > 1 ? Math.min(70, (volno - celkem * zmen) / (jednotky.length - 1)) : 0;
     let x = (S - (celkem * zmen + mz * (jednotky.length - 1))) / 2;
     if (spi && L[`dite-${vlasy}-spi`]) { const id = `dite-${vlasy}-spi`; kusy.push({ id, ...mira(id, VYSKA.posteldite), x: 512, y: 520, barvy: bd }); if (ma('hracka') && L['hracka-' + hr]) kusy.push({ id: 'hracka-' + hr, ...mira('hracka-' + hr, hm(104)), x: 640, y: 402, barvy: bh, bezStinu: true }); }
-    else if (loz && L.postel) kusy.push({ id: 'postel', ...mira('postel', VYSKA.postel), x: 690, y: 474, barvy: { textil: o.domov?.textil } });
+    else if (loz && L.postel) kusy.push({ id: 'postel', ...mira('postel', VYSKA.postel), x: 690, y: 474, barvy: { textil: o.domov?.textil, drevo: DREVO[styl] } });
     const mista = spi ? [250, 780] : null;
     jednotky.forEach((j, n) => {
       const w = j.w * zmen, stred = mista && jednotky.length <= 2 ? mista[j.vlevo ? 0 : 1] : x + w / 2;

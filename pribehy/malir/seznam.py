@@ -24,6 +24,7 @@ POZY = {
 STYLY = {
   'dub': "pale white-oak", 'borovice': "honey-coloured pine", 'orech': "dark walnut", 'barevny': "painted wooden (mint green, warm yellow and coral)",
 }
+JINAK = {'misto-koupelna-borovice': 12}      # malby, kterým první náhodný začátek nevyšel
 STENA = {
   'dub': "White walls, pale oak floor, airy Scandinavian simplicity.", 'borovice': "Warm cream walls, golden pine floor, homely and cosy.",
   'orech': "Light warm-grey walls, dark wooden floor, modern simple shapes.", 'barevny': "White walls, light floor, cheerful and playful.",
@@ -66,7 +67,7 @@ VECI = {
 
 def ukoly(S):
     U = []
-    def p(skupina, id, popis, w, h, seme=5, predlohy=()): U.append({'skupina': skupina, 'id': id, 'popis': popis, 'w': w, 'h': h, 'seme': seme, 'predlohy': [f"{S}/{x}.png" for x in predlohy]})
+    def p(skupina, id, popis, w, h, seme=5, predlohy=()): U.append({'skupina': skupina, 'id': id, 'popis': popis, 'w': w, 'h': h, 'seme': JINAK.get(id, seme), 'predlohy': [f"{S}/{x}.png" for x in predlohy]})
     for st, d in STYLY.items():
         for m, t in MISTA.items(): p('mista-' + st, f'misto-{m}-{st}', STYL + t.replace('{d}', d) + ' ' + STENA[st] + KRAJ + RUKA + "No lettering, no signature.", 1024, 640)
     for m, t in VENKU.items(): p('venku', f'misto-{m}', STYL + t + KRAJ.replace('floor', 'ground') + RUKA + "No lettering, no signature.", 1024, 640)
