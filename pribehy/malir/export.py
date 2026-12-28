@@ -101,9 +101,9 @@ if __name__ == '__main__':
     vse = sorted(glob.glob(VEN + '/*.png'))
     for c in vse:
         id = os.path.basename(c)[:-4]
-        if JEN and id not in JEN or not JEN and os.path.exists(f'{CIL}/{id}.webp') and (id in L or id == 'zablesk' or id[:4] in ('ukaz', 'siln')): continue
+        if JEN and id not in JEN or not JEN and os.path.exists(f'{CIL}/{id}.webp') and (id in L or id == 'zablesk' or id[:4] in ('ukaz', 'siln', 'knih')): continue
         if id == 'zablesk': zablesk(c)
-        elif id.startswith('ukazka-'): strana(id, c)
+        elif id.startswith(('ukazka-', 'kniha-')): strana(id, c)
         elif id == 'silnice': silnice(c)
         elif id.startswith('misto-'): pozadi(id, c)
         elif id.split('-')[0] in ('dite', 'hafik', 'bowie', 'auto', 'spojeni', 'hracka', 'vec', 'postel'): postava(id, c)

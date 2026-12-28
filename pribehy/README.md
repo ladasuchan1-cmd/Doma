@@ -55,6 +55,15 @@ Vedle skriptů musí být složky `model/` (FLUX.2-klein-4B) a `vystrihovac/mode
 „Objednat celé malby“: zapíše se k ní `objednano`, malby se udělají mimo stránku, nahrají do `obrazky/` a jejich adresy se
 zapíšou do pole `malby` (obálka a pak strany po řadě). Stránka je ukáže sama.
 
+Zadání pro malíře připraví `malir/kniha.py` ze souboru `kniha.json`; ten do repozitáře nepatří, je v něm konkrétní dítě a jeho
+domov. Napřed se podle popisu namaluje dítě, hračka a prázdná místnost. Ty se pak ukazují jako předloha u každé strany, takže
+dítě i pokoj zůstanou v celé knížce stejné. Fotka se modelu nedává, jen popis slovy.
+
+```
+python malir/kniha.py <kniha.json> <slozka s malbami> [strana[:semínko] …] > fronta.json    # zadání obálky a osmi stran
+python malir/export.py <slozka s hotovými stranami> <slozka pro web>                         # převede malby kniha-…
+```
+
 ## Hranice bety
 
 - Hrdinové, autíčka i texty jsou vlastní. Žádné značky ani postavy z televize; sanitka má srdíčko, červený kříž je chráněný znak.
