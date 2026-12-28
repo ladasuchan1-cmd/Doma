@@ -53,6 +53,9 @@ const Obraz = (() => {
   /* Která malba dítěte patří k póze a náladě. */
   const pozaDitete = (poza, nalada) => ({ mava: 'mava', ukazuje: 'ukazuje', vysilacka: 'vysilacka', raduje: 'raduje', drzi: 'sedi', sedi: 'sedi', spi: 'spi' }[poza] || (nalada === 'starost' ? 'starost' : nalada === 'prekvapeni' ? 'prekvapeni' : 'stoji'));
 
+  /* Závěsy v nočním pokoji dostanou stejné noční zastínění jako postavy a peřina. */
+  const vNoci = h => h && '#' + rgb(h).map((v, i) => Math.round(v * 0.66 + [43, 58, 102][i] * 0.34).toString(16).padStart(2, '0')).join('');
+
   /* Rozpis scény: co se kam nakreslí. Čistá funkce, zkouší se bez prohlížeče. */
   function rozpis(o, L) {
     const d = o.dite || {}, vlasy = L['dite-' + d.vlasy + '-stoji'] ? d.vlasy : 'kratke', tema = [o.tema, 'jine'].find(k => L['auto-' + k]) || 'zachranari';
@@ -97,7 +100,7 @@ const Obraz = (() => {
     });
     if (o.rekvizita && L['vec-' + o.rekvizita]) { const dt = jednotky.find(j => j.dite), vlevo = jednotky[jednotky.indexOf(dt) + 1]?.hracka ? -1 : 1, xr = dt ? dt.stred + vlevo * ((dt.w / 2) * zmen + 34) : 512; /* věc nesmí zakrýt hračku */ kusy.push({ id: 'vec-' + o.rekvizita, ...mira('vec-' + o.rekvizita, ({ krabice: 112, deka: 62, kapky: 46, knizka: 54, kostky: 78, lampicka: 118 })[o.rekvizita] || VYSKA.vec), x: Math.max(70, Math.min(S - 70, xr)), y: 628 }); }
     const vrstva = c => (c.klin ? 604.5 : c.bezStinu ? 520.5 : c.y); kusy.sort((a, b) => vrstva(a) - vrstva(b)); // hračka v klíně a na peřině je před dítětem, i když stojí výš
-    return { pozadi, kusy, noc: noc && !(loz && L[pozadi] && pozadi.includes('-noc')), nocniPokoj: pozadi.includes('-noc'), barvyPozadi: { textil: o.domov?.textil, stena: o.domov?.stena } };
+    return { pozadi, kusy, noc: noc && !(loz && L[pozadi] && pozadi.includes('-noc')), nocniPokoj: pozadi.includes('-noc'), barvyPozadi: { textil: pozadi.includes('-noc') ? vNoci(o.domov?.textil) : o.domov?.textil, stena: o.domov?.stena } };
   }
 
   function bryle(x, oci, k) {

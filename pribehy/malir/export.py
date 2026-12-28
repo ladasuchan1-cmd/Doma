@@ -74,7 +74,9 @@ def namalovano(a, id):      # kam sahá barva na papíře: i přes skoro bílá 
     p = np.asarray(Image.fromarray(p[R + 6:-R - 6, R + 6:-R - 6].astype(np.uint8) * 255).resize((W, H), Image.BICUBIC)) > 127; return nd.gaussian_filter((namal & (nd.distance_transform_edt(~p) < 14) | p).astype(np.float32), 2)
 def pozadi(id, cesta):
     a = papir(np.asarray(Image.open(cesta).convert('RGB')).astype(np.float32)); H, W, _ = a.shape; plocha = namalovano(a, id); a = doztracena(a, plocha); im = Image.fromarray(a.round().astype(np.uint8)); i = {'w': W, 'h': H, 'oblast': 2}
-    if id.count('-') < 2 or '-noc' in id: uloz_masku([plocha * 0, plocha * 0, plocha], id)
+    if '-noc' in id and id in LATKY:      # v noci je modré všechno, závěsy proto poznají jen ručně obkreslené okraje
+        b = Image.new('L', (W, H)); [ImageDraw.Draw(b).polygon([tuple(q) for q in p], fill=255) for p in LATKY[id]['plus']]; lak = nd.gaussian_filter(np.asarray(b) / 255., 1); i['masky'] = [{'cast': 'textil', 'zpusob': 'latka', 'barva': masky.stred(im, lak)}]; uloz_masku([lak, plocha * 0, plocha], id)
+    elif id.count('-') < 2 or '-noc' in id: uloz_masku([plocha * 0, plocha * 0, plocha], id)
     else:
         hs = rgb2hsv(nd.gaussian_filter(a / 255, (1.5, 1.5, 0))); t = textil(a, id); lak = nd.gaussian_filter(nd.binary_dilation(t, iterations=1).astype(np.float32), 1.4)
         yy = np.linspace(0, 1, H)[:, None]; st = (plocha > .5) & (hs[..., 1] < .2) & (hs[..., 2] > .74) & ~t; st = nd.gaussian_filter(st.astype(np.float32), 2.2) * np.clip((.66 - yy) / .12, 0, 1)
