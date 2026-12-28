@@ -24,7 +24,7 @@ POZY = {
 STYLY = {
   'dub': "pale white-oak", 'borovice': "honey-coloured pine", 'orech': "dark walnut", 'barevny': "painted wooden (mint green, warm yellow and coral)",
 }
-JINAK = {'misto-koupelna-borovice': 12}      # malby, kterým první náhodný začátek nevyšel
+JINAK = {'misto-koupelna-borovice': 12, 'misto-koupelna-orech': 12, 'misto-koupelna-barevny': 12}      # malby, kterým první náhodný začátek nevyšel
 STENA = {
   'dub': "White walls, pale oak floor, airy Scandinavian simplicity.", 'borovice': "Warm cream walls, golden pine floor, homely and cosy.",
   'orech': "Light warm-grey walls, dark wooden floor, modern simple shapes.", 'barevny': "White walls, light floor, cheerful and playful.",
