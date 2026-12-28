@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Příběhy Hafíka a Bowie</title>
+<meta name="claude:search" content="Dětská knížka na míru: rodič nastaví dítě, oblíbenou hračku, domov a téma a dostane malovaný příběh se zvířátky a autíčky k předčítání. Prochází se po stranách, ke každé patří otázka pro dítě, nová slova se opakují a hotová knížka se uloží k tisku. Akvarelové ilustrace na šalvějově zeleném podkladu, knihovnička uložených příběhů, mustr příběhu a rešerše, proč je psaný právě takhle.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Grandstander:wght@700;800&display=swap">
+<link rel="stylesheet" href="src/styl.css">
+</head>
+<body>
+<header class="hlava">
+  <div class="pas">
+    <h1>Příběhy Hafíka a&nbsp;Bowie</h1>
+    <nav aria-label="Části aplikace">
+      <a href="#knizka">Knížka</a><a href="#knihovnicka">Knihovnička</a><a href="#mustr">Mustr</a><a href="#proc">Proč takhle</a>
+    </nav>
+  </div>
+  <div class="silnice" aria-hidden="true"><canvas id="auticko" width="208" height="136"></canvas></div>
+</header>
+
+<main>
+  <section id="v-knizka" class="pas dvojice" aria-label="Knížka a její nastavení">
+    <div class="kniha-sloupec">
+      <div id="kniha" class="kniha" tabindex="0" role="region" aria-label="Knížka, listuje se do stran"></div>
+      <div class="listovani">
+        <button type="button" id="zpet" class="kulate" aria-label="Předchozí strana"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <p id="kde" aria-live="polite"></p>
+        <button type="button" id="dal" class="kulate" aria-label="Další strana"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="nastroje">
+        <button type="button" id="cist" class="plne tmave">Číst nahlas</button>
+        <button type="button" id="tisk">Uložit k tisku (PDF)</button>
+        <button type="button" id="ulozit">Uložit do knihovničky</button>
+        <button type="button" id="upravit">Upravit stranu</button>
+      </div>
+      <p id="hlaska-knihy" class="hlaska" role="status"></p>
+      <p id="obrazky-info" class="drobne"></p>
+    </div>
+
+    <form id="panel" class="panel" autocomplete="off">
+      <div class="zalozky" role="tablist" aria-label="Nastavení knížky">
+        <button type="button" role="tab" data-panel="dite">Dítě</button><button type="button" role="tab" data-panel="hracka">Hračka</button><button type="button" role="tab" data-panel="domov">Domov</button><button type="button" role="tab" data-panel="dej">Děj</button><button type="button" role="tab" data-panel="rec">Řeč</button>
+      </div>
+      <div id="obsah-panelu" role="tabpanel"></div>
+      <div class="spodek">
+        <button type="submit" id="napis" class="plne">Napsat nový příběh</button>
+        <button type="button" id="stop" hidden>Zastavit</button>
+        <p id="stav-psani" role="status"></p>
+      </div>
+    </form>
+  </section>
+
+  <section id="v-knihovnicka" class="pas" hidden>
+    <h2>Knihovnička</h2>
+    <p id="kde-ulozeno" class="uvod"></p>
+    <div id="police" class="police"></div>
+  </section>
+
+  <section id="v-mustr" class="pas" hidden>
+    <h2>Mustr příběhu</h2>
+    <p class="uvod">Kostra, podle které vznikne každý příběh. Upravte ji jednou a platí pro všechny další knížky.</p>
+    <div id="mustr-obsah"></div>
+  </section>
+
+  <section id="v-proc" class="pas" hidden>
+    <h2>Proč jsou příběhy psané takhle</h2>
+    <p class="uvod">Deset zásad, na kterých se shodují lékaři, logopedi, výzkum, české školky i Evropská unie. U každé je vidět, co s ní příběh dělá.</p>
+    <div id="proc-obsah"></div>
+  </section>
+</main>
+
+<dialog id="okno" aria-labelledby="okno-nadpis"><form method="dialog" id="okno-obsah"></form></dialog>
+
+<script src="src/mustr.js"></script>
+<script src="src/reserse.js"></script>
+<script src="src/obraz.js"></script>
+<script src="src/tisk.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
