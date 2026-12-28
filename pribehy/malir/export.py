@@ -80,7 +80,7 @@ def pozadi(id, cesta):
     elif id.count('-') < 2 or '-noc' in id: uloz_masku([plocha * 0, plocha * 0, plocha], id)
     else:
         hs = rgb2hsv(nd.gaussian_filter(a / 255, (1.5, 1.5, 0))); t = textil(a, id); lak = nd.gaussian_filter(nd.binary_dilation(t, iterations=1).astype(np.float32), 1.4)
-        yy = np.linspace(0, 1, H)[:, None]; st = (plocha > .5) & (hs[..., 1] < (.45 if id.endswith('-borovice') else .2)) & (hs[..., 2] > .74) & ~t; st = nd.gaussian_filter(st.astype(np.float32), 2.2) * np.clip((.66 - yy) / .12, 0, 1)
+        yy = np.linspace(0, 1, H)[:, None]; st = (plocha > .5) & (hs[..., 1] < (.45 if id.endswith('-borovice') else .2)) & (hs[..., 2] > (.58 if id.endswith('-orech') else .74)) & ~t; st = nd.gaussian_filter(st.astype(np.float32), 2.2) * np.clip((.66 - yy) / .12, 0, 1)
         i['masky'] = [{'cast': 'textil', 'zpusob': 'latka', 'barva': masky.stred(im, lak)}, {'cast': 'stena', 'zpusob': 'lazura', 'barva': [255, 255, 255]}]; uloz_masku([lak, st, plocha], id)
     uloz(im, id, 80); L[id] = i
 def papir(a):      # papír kolem malby srovná na čistou bílou
