@@ -61,8 +61,13 @@ dítě i pokoj zůstanou v celé knížce stejné. Fotka se modelu nedává, jen
 
 ```
 python malir/kniha.py <kniha.json> <slozka s malbami> [strana[:semínko] …] > fronta.json    # zadání obálky a osmi stran
+python malir/smitka.py <malba.png> <cista.png>                                              # prázdný papír kolem malby bez smítek a map
 python malir/export.py <slozka s hotovými stranami> <slozka pro web>                         # převede malby kniha-…
 ```
+
+Každou stranu si prohlédněte zblízka. Vadné místo nechte přemalovat zadáním „uprav obrázek 1 a změň jen…“ a z nové verze vezměte
+přes `malir/spoj.py` jen ten kousek; po víc úpravách celé strany barvy hrubnou. Nejčastěji je potřeba opravit druhé auto nebo
+zvířátko navíc, falešnou značku na spotřebiči (`retus.py`) a Bowiino modré oko (`oko.py`).
 
 ## Hranice bety
 
